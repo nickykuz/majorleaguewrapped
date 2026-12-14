@@ -35,7 +35,7 @@ h1{color:#e8bd5c;border-bottom:6px solid #c8384a;padding-bottom:8px}
   <input id="q" type="search" placeholder="Search a player" aria-label="Search a player" autocomplete="off" disabled>
   <div id="list" aria-live="polite">Loading players…</div>
   <button id="hour"></button>
-  <div id="homefoot">Unofficial fan project · Data: 1969-2026</div>
+  <div id="homefoot">Unofficial fan project · Data: 1969-2026<br><span style="display:inline-block;margin-top:8px;background:#14141f;color:#fff;border:1px solid #e8bd5c;border-radius:8px;padding:4px 10px">Made by @KuzPitching on IG. Link in bio</span></div>
 </main>
 <div id="view" hidden><div id="box"><div id="stage">
   <button id="top">Send This Wrapped</button>
@@ -254,6 +254,45 @@ THEME.css += `
 .blur .body{filter:blur(12px)}
 .foot{margin:6px auto 0;background:#14141f;color:#fff;border:1px solid #e8bd5c;border-radius:8px;padding:4px 10px;opacity:1}
 .x.long{height:auto}.long .body{overflow:visible;flex:none}mark{background:#e8bd5c;border-radius:4px;padding:0 4px}`;
+
+const DARK = "#0f1b33 #10281d #1c1c24 #2a1838 #08303a #14213d #222a1c #311b2e #0b2b2b #1e2430 #261f45 #0d2438 #1a2f24 #2d1f33 #15252b #20203a #101820 #19331f #2b2438 #12303f #241a2e #172a3a #0e2030 #232b2b".split(" ");
+THEME.colors = i => ({ bg: DARK[i % DARK.length], ink: "#f6f3ea", accent: "#ffd166" });
+THEME.css += `.kick{color:#ffd166}.body h2{border-color:#8ecae6}.quip{border-color:#8ecae6}.st{color:#ffd166}.hi .st{color:#14141f}
+.body h3.sub{font-size:1.35em;color:#8ecae6;margin:.7em 0 .1em}.park{border:2px solid #8888;border-radius:12px;padding:.5em .7em;margin:.4em 0}.park b{font:400 1.2em Slab,serif;display:block}.park small{font:800 .75em Archivo,sans-serif;color:#8ecae6;text-transform:uppercase}
+.wx{border:2px solid #8886;border-radius:12px;padding:.4em .7em;margin:.4em 0;font-size:.85em}.wx.win{border:4px solid #ffd166;font-size:1.1em;background:#ffd16622}.wx b{display:block;font-size:1.15em}.nick{font:400 2.9em/1.05 Slab,serif;color:#ffd166}`;
+const line = (p, l) => !l ? "No stats" : p.r === "P" ? `${n(l.era)} ERA · ${l.ip} IP · ${l.k} K · ${l.bb} BB · ${l.h} H · ${l.hr} HR` : `${avg(l.ops)} OPS · ${avg(l.avg)} AVG · ${l.hr} HR · ${l.rbi} RBI · ${l.bb} BB · ${l.k} K`;
+C.matchups = ((old) => p => [old(p)[0].replace(/<h3>/g, '<h3 class="sub">')])(C.matchups);
+C.faced = p => { const r = p.faced[0]; return [head("Old friends", "Who you saw most") + (r ? `<div class="lead gold">${who(r[0], r[6], r[7])}<small>${r[1]} plate appearances</small></div>` + grid([box(r[2], "H"), box(r[3], "HR"), box(r[4], "K")]) + key + quip("At some point you should have exchanged numbers.") : quip("No regulars. You kept it mysterious."))]; };
+C.ballparks = p => {
+  const P = p.r === "P", v = k => k.line && (P ? k.line.era : k.line.ops), size = k => P ? k.line.outs : k.line.pa;
+  const rated = p.parks.filter(k => v(k) != null);
+  let pool = [];
+  for (const min of (P ? [15, 6, 1] : [20, 8, 1])) { pool = rated.filter(k => size(k) >= min); if (pool.length > 1) break; }
+  pool.sort((a, b) => (P ? v(a) - v(b) : v(b) - v(a)) || size(b) - size(a));
+  const card = (t, k) => k ? `<div class="park"><small>${t} · ${k.g} games</small><b>${esc(k.n)}</b>${line(p, k.line)}</div>` : "";
+  return [head("Home away from home", "Ballpark Facts") + card("Most visited", p.parks[0]) + card("Best performance", pool[0]) + card("Worst performance", pool.length > 1 ? pool.at(-1) : null) +
+    grid([box(p.parks.length, "ballparks played", "hi"), box(p.parkPct == null ? "none" : Math.round(p.parkPct) + fire(p.parkPct), "percentile")]) + quip("You know where the good clubhouse food is.")];
+};
+const BAD = { bb: ["walks issued", "Generous. Very generous."], hbp: ["hit batters", "Personal space was never your thing."], hr: ["home runs allowed", "Souvenirs for everyone."], wp: ["wild pitches", "The backstop filed a complaint."], bk: ["balks", "Nobody knows the rule, but you broke it anyway."], l: ["losses", "Someone has to take them. You volunteered."], k: ["strikeouts", "You kept the air nice and cool."], gidp: ["double plays grounded into", "Two outs for the price of one."], cs: ["times caught stealing", "Crime does not pay."], sombrero: ["golden sombreros", "Four strikeouts, one lovely hat."], hitless: ["games in your longest hitless streak", "The bat was on vacation."] };
+C.roast = p => {
+  const P = p.r === "P", ip = p.pct.find(x => x[0] === "outs"), b = (p.bad || [])[0], low = counting(p).filter(x => x[0] !== "outs").at(-1);
+  const make = (v, label, joke) => [head("The roast", "We have to talk") + hero(v, label) + quip(joke)];
+  if (P && ip && ip[2] <= 15 && p.reg) return make(p.reg.ip, "career innings", "Blink and the broadcast missed you.");
+  if (b && b[2] >= 60) return make(n(b[1]), `${BAD[b[0]][0]} · ${Math.round(b[2])} percentile`, BAD[b[0]][1]);
+  if (low) return make(val(low[0], low[1]), `${NAMES[low[0]]} · ${low[2]} percentile`, "Quietly your weakest number. We noticed.");
+  return [head("The roast", "Nothing to roast") + quip("Suspicious. Very suspicious.")];
+};
+C.weather = p => {
+  const w = p.weather, P = p.r === "P";
+  if (!w || !w.mid) return [head("The elements", "Weather unknown") + quip("No temperatures on file.")];
+  const zones = [["hot", "Heat Seeker", "☀️ 84° and up", "Sweat is your pine tar."], ["mid", "All Weather", "⛅ 60° to 83°", "Perfect conditions, perfect excuse gone."], ["cold", "Cold Blooded", "🧊 59° and below", "Short sleeves in April. Psychopath."]];
+  const v = z => w[z[0]].line && (P ? w[z[0]].line.era : w[z[0]].line.ops);
+  const have = zones.filter(z => v(z) != null), big = have.filter(z => (P ? w[z[0]].line.outs >= 9 : w[z[0]].line.pa >= 10));
+  const best = (big.length ? big : have).sort((a, b) => P ? v(a) - v(b) : v(b) - v(a))[0];
+  return [`<p class="kick">The elements</p><p class="nick">${best ? best[1] : "Unknown"}</p>` + zones.map(z => `<div class="wx ${z === best ? "win" : ""}"><b>${z[2]} · ${w[z[0]].g} games</b>${line(p, w[z[0]].line)}</div>`).join("") + quip(best ? best[3] : "Not enough to judge you.")];
+};
+C.snapshot = p => { const f = (e, t, x) => x ? box(esc(x), `${e} ${t}`) : ""; return [head("Profile snapshot", `${esc(p.n)} ${yrs(p)}`) + grid(stats(p).map(([v, l]) => box(v, l, "hi"))) + '<div class="tiles two">' + [f("🤝", "top teammate", p.mates.top[0]?.[0]), f("👀", "saw the most", p.faced[0]?.[0]), f("😈", "nemesis", p.nemesis?.n || "Nobody"), f("👯", "stat twin", p.twin?.n), f("🏟️", "top ballpark", p.parks[0]?.n), f("✈️", "miles", n(p.miles.total)), f("🧢", "teammates", n(p.mates.total)), f("🟥", "ejections", String(p.ejections.length))].join("") + "</div>"]; };
+C.fineprint = ((old) => () => [old()[0].replace(quip("Lawyers need content too."), "")])(C.fineprint);
 })();
 (() => {
 const ORDER = "intro1 intro2 matchups origins ballparks miles mates clubhouse battery faced pct1 roast nemesis umpire ejections weather crowds times twin snapshot enjoyed sponsors fineprint".split(" ");
@@ -328,7 +367,7 @@ function build(page, i, total, tall, scale = 1) {
   el.style.cssText = `background:${page.colors.bg};color:${page.colors.ink}`;
   if (locked(page)) el.classList.add("blur");
   el.innerHTML = `<div class="body">${page.html}</div>` +
-    (locked(page) && tall ? '<p style="text-align:center;font-weight:800">🔒 Share this slide to unlock</p>' : "") +
+    (locked(page) && tall ? '<p style="text-align:center;font-weight:800">🔒 Share any other slide to unlock</p>' : "") +
     (tall ? `<div class="dots">${"<i></i>".repeat(total)}</div>` : "") +
     '<div class="foot">Made by @KuzPitching on IG. Link in bio</div>';
   el.querySelectorAll(".dots i")[i]?.classList.add("on");
@@ -346,6 +385,8 @@ function show() {
   if (!pages.length || $("view").hidden) return;
   const el = build(pages[at], at, pages.length, true, scale);
   $("slot").replaceChildren(el);
+  $("send").disabled = locked(pages[at]);
+  $("send").textContent = locked(pages[at]) ? "Locked" : "Share this slide";
   fit(el);
   ready = null;
   const job = shot = png(el, 640);
@@ -450,7 +491,7 @@ async function send(slide) {
   try {
     if (navigator.share) await navigator.share(data);
     else { await navigator.clipboard.writeText(data.url); alert("Link copied. Paste it to send."); }
-    if (locked(pages[at])) { unlocked = true; show(); prepare(); }
+    if (slide && !unlocked && pages[at].card !== "nemesis") { unlocked = true; show(); prepare(); }
   } catch (e) {
     if (e.name !== "AbortError") alert("Could not send. Copy the address from your browser.");
   }
