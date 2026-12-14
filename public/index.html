@@ -26,15 +26,20 @@ html,body{touch-action:manipulation}#view,#view *{touch-action:manipulation}
 h1{color:#e8bd5c;border-bottom:6px solid #c8384a;padding-bottom:8px}
 #hour{margin-top:24px;background:#f2ede1;color:#14141f;border:0;border-left:8px solid #c8384a;border-radius:10px;padding:14px;text-align:left}#hour b{display:block;font-size:22px}
 #homefoot{text-align:center;opacity:.7}#stage #top{margin-bottom:8px;background:#e8bd5c;color:#111}
+#find{position:relative;margin-top:24px}#find #q{margin:0}
+#list{position:absolute;left:0;right:0;top:100%;max-height:45vh;overflow-y:auto;overscroll-behavior:contain;background:#14203b;border-radius:0 0 8px 8px;padding:0 10px;z-index:5;box-shadow:0 12px 24px #000a}#list:empty{display:none}
+#hour{cursor:pointer;transition:transform .12s,background .12s;-webkit-tap-highlight-color:transparent}#hour:active,#hour.go{transform:scale(.95);background:#e8bd5c}
+#hour small{display:block;margin-top:4px;font-weight:800;color:#8a1c33}
+#wrapped{display:inline-block;-webkit-text-stroke:6px #c8102e;paint-order:stroke fill;color:#0c2340}
 </style>
 </head>
 <body>
 <main id="home">
-  <h1>Major League Wrapped</h1>
+  <h1>Major League <span id="wrapped">WRAPPED</span></h1>
   <p>Your whole career, one swipe at a time.</p>
-  <input id="q" type="search" placeholder="Search a player" aria-label="Search a player" autocomplete="off" disabled>
-  <div id="list" aria-live="polite">Loading players…</div>
-  <button id="hour"></button>
+  <div id="find"><input id="q" type="search" placeholder="Search a player" aria-label="Search a player" autocomplete="off" disabled>
+  <div id="list" aria-live="polite">Loading players…</div></div>
+  <button id="hour" ontouchstart=""></button>
   <div id="homefoot">Unofficial fan project · Data: 1969-2026<br><span style="display:inline-block;margin-top:8px;background:#14141f;color:#fff;border:1px solid #e8bd5c;border-radius:8px;padding:4px 10px">Made by @KuzPitching on IG. Link in bio</span></div>
 </main>
 <div id="view" hidden><div id="box"><div id="stage">
@@ -393,6 +398,14 @@ C.roast = p => {
 THEME.css += `.flat .replay{display:none}
 .light .kick{color:#8a1c33}.light .body h2,.light .quip{border-color:#1d4e89}.light .body h3.sub,.light .park small,.light .nick{color:#1d4e89}.light .hi,.light .send{background:#14203b;color:#fff}.light .park,.light .wx,.light .row,.light .cmp{border-color:#14203b66}.light .wx.win{border-color:#8a1c33;background:#8a1c3312}.light .map{background:#14203b}.light .tag2 em{background:#14203b;color:#ffd166}`;
 C.bullpen = p => p.r !== "P" ? [] : [head("Down in the pen", "Bullpen Brothers") + (p.bullpen ? lead(p.bullpen, "games together") + key + quip("Sunflower seeds were shared. Secrets too.") : quip("Your brothers arrive with the next data update."))];
+C.intro2 = p => { const s = p.reg, P = p.r === "P";
+  if (!s) return [head("Your career line", "Playoffs only") + quip("Skipped straight to the good part.")];
+  const cells = P ? [[`${s.w}-${s.l}`, "W-L"], [n(s.g ?? p.g), "G"], [n(s.era), "ERA"], [s.ip, "IP"], [n(s.h), "H"], [n(s.bb), "BB"], [n(s.k), "K"], [n(s.sv), "SV"], [n(s.whip), "WHIP"]]
+    : [[n(s.g ?? p.g), "G"], [avg(s.avg), "AVG"], [n(s.h), "H"], [n(s.bb), "BB"], [n(s.k), "K"], [n(s.hr), "HR"], [n(s.sb), "SB"], [avg(s.obp), "OBP"], [avg(s.ops), "OPS"]];
+  return [head("Your career line", P ? "On the mound" : "At the plate") + grid(cells.map(([v, l]) => box(v, l, l === (P ? "ERA" : "OPS") ? "hi" : ""))) + quip("Print it on the back of a card. Oh wait, they did.")]; };
+C.miles = (old => p => [old(p)[0].replace('class="tiles"', 'class="tiles mi"')])(C.miles);
+for (const key of ["pct1", "roast", "ballparks"]) C[key] = (old => p => old(p).map(h => p.vsP ? h + '<p class="note">Percentiles compare you with other primary pitchers.</p>' : h))(C[key]);
+THEME.css += `.tiles.mi{grid-template-columns:1.5fr 1fr 1fr}.mi b{white-space:nowrap;font-variant-numeric:tabular-nums}.mi .tile:first-child b{font-size:1.4em}`;
 })();
 (() => {
 const ORDER = "intro1 intro2 matchups origins ballparks miles mates clubhouse battery bullpen faced pct1 roast nemesis umpire ejections weather crowds times twin snapshot enjoyed sponsors fineprint".split(" ");
@@ -420,7 +433,7 @@ const cardsLoaded = Promise.resolve();
 function search() {
   const words = plain($("q").value).split(/\s+/).filter(Boolean);
   const hits = words.length
-    ? index.filter(p => words.every(w => p.key.includes(w))).slice(0, 8) : [];
+    ? index.filter(p => words.every(w => p.key.includes(w))).slice(0, 60) : [];
   $("list").innerHTML = hits.map(p =>
     `<button data-id="${esc(p.id)}"><span>${esc(p.n)}</span><span>${p.r === "P" ? "Pitcher" : "Hitter"}, ${p.y1}-${p.y2}</span></button>`
   ).join("") || (words.length ? "No player found. Try a last name." : "");
@@ -630,14 +643,28 @@ $("list").onclick = e => {
   if (b) location.hash = b.dataset.id;
 };
 
+// Fill and outline pairs, swiped to a new one every 2 seconds
+const COMBOS = ["#0c2340 #c8102e", "#005a9c #ffffff", "#fd5a1e #27251f", "#003831 #efb21e", "#bd3039 #0c2340", "#2f241d #ffc425", "#33006f #c4ced4", "#00a3e0 #ef3340", "#ce1141 #13274f", "#134a8e #e8291c"];
+let combo = 0;
+setInterval(() => {
+  const el = $("wrapped");
+  if ($("home").hidden || !el.animate) return;
+  el.animate([{ transform: "translateX(0)", opacity: 1 }, { transform: "translateX(-60px)", opacity: 0 }], { duration: 180 }).onfinish = () => {
+    const [fill, line] = COMBOS[++combo % COMBOS.length].split(" ");
+    el.style.color = fill;
+    el.style.webkitTextStrokeColor = line;
+    el.animate([{ transform: "translateX(60px)", opacity: 0 }, { transform: "translateX(0)", opacity: 1 }], { duration: 180 });
+  };
+}, 2000);
+
 getJSON("data/players.json").then(d => {
   index = d.players.map(p => ({ ...p, key: plain(p.n) }));
   $("q").disabled = false;
   $("list").textContent = d.test ? `Test build: ${index.length} players` : "";
-  const long = index.filter(p => p.y2 - p.y1 >= 8), pool = long.length ? long : index;
+  const main = index.filter(p => !p.id.includes("~")), long = main.filter(p => p.y2 - p.y1 >= 8), pool = long.length ? long : main;
   const pick = pool[(Math.floor(Date.now() / 36e5) * 7919) % pool.length];
-  $("hour").innerHTML = `Player of the Hour<b>${esc(pick.n)}</b>`;
-  $("hour").onclick = () => { location.hash = pick.id; };
+  $("hour").innerHTML = `Player of the Hour<b>${esc(pick.n)}</b><small>Tap to open ›</small>`;
+  $("hour").onclick = () => { $("hour").classList.add("go"); setTimeout(() => { $("hour").classList.remove("go"); location.hash = pick.id; }, 220); };
   open();
 }).catch(e => {
   console.error(e);
