@@ -392,9 +392,10 @@ C.roast = p => {
 };
 THEME.css += `.flat .replay{display:none}
 .light .kick{color:#8a1c33}.light .body h2,.light .quip{border-color:#1d4e89}.light .body h3.sub,.light .park small,.light .nick{color:#1d4e89}.light .hi,.light .send{background:#14203b;color:#fff}.light .park,.light .wx,.light .row,.light .cmp{border-color:#14203b66}.light .wx.win{border-color:#8a1c33;background:#8a1c3312}.light .map{background:#14203b}.light .tag2 em{background:#14203b;color:#ffd166}`;
+C.bullpen = p => p.r !== "P" ? [] : [head("Down in the pen", "Bullpen Brothers") + (p.bullpen ? lead(p.bullpen, "games together") + key + quip("Sunflower seeds were shared. Secrets too.") : quip("Your brothers arrive with the next data update."))];
 })();
 (() => {
-const ORDER = "intro1 intro2 matchups origins ballparks miles mates clubhouse battery faced pct1 roast nemesis umpire ejections weather crowds times twin snapshot enjoyed sponsors fineprint".split(" ");
+const ORDER = "intro1 intro2 matchups origins ballparks miles mates clubhouse battery bullpen faced pct1 roast nemesis umpire ejections weather crowds times twin snapshot enjoyed sponsors fineprint".split(" ");
 const $ = id => document.getElementById(id);
 const T = window.THEME;
 const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
