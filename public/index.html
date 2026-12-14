@@ -31,12 +31,15 @@ h1{color:#e8bd5c;border-bottom:6px solid #c8384a;padding-bottom:8px}
 #hour{cursor:pointer;transition:transform .12s,background .12s;-webkit-tap-highlight-color:transparent}#hour:active,#hour.go{transform:scale(.95);background:#e8bd5c}
 #hour small{display:block;margin-top:4px;font-weight:800;color:#8a1c33}
 #wrapped{display:inline-block;-webkit-text-stroke:6px #c8102e;paint-order:stroke fill;color:#0c2340}
+#presented{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font-size:14px}#presented span{border:1px dashed #e8bd5c;border-radius:6px;padding:6px 10px;font-size:11px}
 </style>
 </head>
 <body>
 <main id="home">
   <h1>Major League <span id="wrapped">WRAPPED</span></h1>
   <p>Your whole career, one swipe at a time.</p>
+  <!-- SPONSOR: change the link, the logo box and the company name -->
+  <a id="presented" href="https://example.com" target="_blank" rel="noopener">Presented by <span>LOGO</span> <b>Company Name</b></a>
   <div id="find"><input id="q" type="search" placeholder="Search a player" aria-label="Search a player" autocomplete="off" disabled>
   <div id="list" aria-live="polite">Loading players…</div></div>
   <button id="hour" ontouchstart=""></button>
@@ -404,7 +407,7 @@ C.intro2 = p => { const s = p.reg, P = p.r === "P";
     : [[n(s.g ?? p.g), "G"], [avg(s.avg), "AVG"], [n(s.h), "H"], [n(s.bb), "BB"], [n(s.k), "K"], [n(s.hr), "HR"], [n(s.sb), "SB"], [avg(s.obp), "OBP"], [avg(s.ops), "OPS"]];
   return [head("Your career line", P ? "On the mound" : "At the plate") + grid(cells.map(([v, l]) => box(v, l, l === (P ? "ERA" : "OPS") ? "hi" : ""))) + quip("Print it on the back of a card. Oh wait, they did.")]; };
 C.miles = (old => p => [old(p)[0].replace('class="tiles"', 'class="tiles mi"')])(C.miles);
-for (const key of ["pct1", "roast", "ballparks"]) C[key] = (old => p => old(p).map(h => p.vsP ? h + '<p class="note">Percentiles compare you with other primary pitchers.</p>' : h))(C[key]);
+for (const key of ["pct1", "roast", "ballparks"]) C[key] = (old => p => old(p).map(h => p.vsP ? h + `<p class="note">Percentiles compare you with other ${p.r === "H" ? "pitchers who hit" : "position players who pitched"}.</p>` : h))(C[key]);
 THEME.css += `.tiles.mi{grid-template-columns:1.5fr 1fr 1fr}.mi b{white-space:nowrap;font-variant-numeric:tabular-nums}.mi .tile:first-child b{font-size:1.4em}`;
 })();
 (() => {
@@ -420,6 +423,43 @@ const getJSON = async url => {
 const shards = {};
 let index = [], pages = [], at = 0, player, unlocked = false, shot, ready, batch, ask = 0;
 
+// Film grain and champagne-gold border, the same on every slide
+const GRAIN = document.createElement("canvas");
+GRAIN.width = GRAIN.height = 256;
+{
+  const g = GRAIN.getContext("2d"), px = g.createImageData(256, 256);
+  for (let i = 0; i < px.data.length; i += 4) {
+    px.data.fill(Math.random() < .5 ? 0 : 255, i, i + 3);
+    px.data[i + 3] = Math.random() * 24;
+  }
+  g.putImageData(px, 0, 0);
+}
+// Sizes are given for a 928px wide slide and scale with it
+const EDGE = { color: "#D6B45A", inset: 19, width: 5.5, radius: 30 };
+const at360 = v => v * 360 / 928 + "px";
+T.css += `.fx{position:absolute;inset:0;z-index:5;pointer-events:none;background:url(${GRAIN.toDataURL()}) 0 0/128px}
+.fx:after{content:"";position:absolute;inset:${at360(EDGE.inset)};border:${at360(EDGE.width)} solid ${EDGE.color};border-radius:${at360(EDGE.radius)}}
+.card.x{padding-bottom:16px}`;
+// Paints the same two effects onto an exported image
+function finish(c) {
+  const g = c.getContext("2d"), u = c.width / 928;
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = g.createPattern(GRAIN, "repeat");
+  g.fillRect(0, 0, c.width, c.height);
+  const a = (EDGE.inset + EDGE.width / 2) * u, w = c.width - a, h = c.height - a, r = (EDGE.radius - EDGE.width / 2) * u;
+  g.strokeStyle = EDGE.color;
+  g.lineWidth = EDGE.width * u;
+  g.beginPath();
+  g.moveTo(a + r, a);
+  g.arcTo(w, a, w, h, r);
+  g.arcTo(w, h, a, h, r);
+  g.arcTo(a, h, a, a, r);
+  g.arcTo(a, a, w, a, r);
+  g.closePath();
+  g.stroke();
+  g.restore();
+}
 document.head.appendChild(document.createElement("style")).textContent = T.FONTS.map(f => T.face(f, f.url)).join("") + T.css;
 const fontsReady = Promise.all(["400 16px Slab", "500 16px Archivo", "800 16px Archivo"].map(f => document.fonts.load(f, "Aaé"))).catch(() => {});
 let fontCSS;
@@ -484,7 +524,7 @@ function build(page, i, total, tall, scale = 1) {
   el.innerHTML = `<div class="body">${page.html}</div>` +
     (locked(page) && tall ? '<p style="text-align:center;font-weight:800">🔒 Share any other slide to unlock</p>' : "") +
     (tall ? `<div class="dots">${"<i></i>".repeat(total)}</div>` : "") +
-    '<div class="foot">Made by @KuzPitching on IG. Link in bio</div>';
+    '<div class="foot">Made by @KuzPitching on IG. Link in bio</div><div class="fx"></div>';
   el.querySelectorAll(".dots i")[i]?.classList.add("on");
   return el;
 }
@@ -531,7 +571,8 @@ async function png(el, height, k = 3) {
       s.setAttribute("height", box.height);
     });
     const c = await html2canvas(copy, { scale: k, backgroundColor: null, logging: false,
-      ignoreElements: e => e.tagName === "SCRIPT" || e.id === "view" || e.id === "home" });
+      ignoreElements: e => e.tagName === "SCRIPT" || e.classList.contains("fx") || e.id === "view" || e.id === "home" });
+    finish(c);
     return await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error("No image")), "image/png"));
   } finally { h.remove(); }
 }
@@ -643,16 +684,17 @@ $("list").onclick = e => {
   if (b) location.hash = b.dataset.id;
 };
 
-// Fill and outline pairs, swiped to a new one every 2 seconds
-const COMBOS = ["#0c2340 #c8102e", "#005a9c #ffffff", "#fd5a1e #27251f", "#003831 #efb21e", "#bd3039 #0c2340", "#2f241d #ffc425", "#33006f #c4ced4", "#00a3e0 #ef3340", "#ce1141 #13274f", "#134a8e #e8291c"];
+// All 30 clubs as fill and outline colors, shown in random order
+const COMBOS = "a71930:e3d4ad ce1141:13274f df4601:27251f bd3039:0c2340 0e3386:cc3433 27251f:c4ced4 c6011f:ffffff 00385d:e50022 33006f:c4ced4 0c2340:fa4616 002d62:eb6e1f 004687:bd9b60 ba0021:c4ced4 005a9c:ffffff 00a3e0:ef3340 12284b:ffc52f 002b5c:d31145 002d72:ff5910 0c2340:ffffff 003831:efb21e e81828:002d72 27251f:fdb827 2f241d:ffc425 fd5a1e:27251f 0c2c56:00a5a5 c41e3a:fedb00 092c5c:8fbce6 003278:c0111f 134a8e:e8291c ab0003:ffffff".split(" ");
 let combo = 0;
 setInterval(() => {
   const el = $("wrapped");
   if ($("home").hidden || !el.animate) return;
   el.animate([{ transform: "translateX(0)", opacity: 1 }, { transform: "translateX(-60px)", opacity: 0 }], { duration: 180 }).onfinish = () => {
-    const [fill, line] = COMBOS[++combo % COMBOS.length].split(" ");
-    el.style.color = fill;
-    el.style.webkitTextStrokeColor = line;
+    combo = (combo + 1 + Math.floor(Math.random() * (COMBOS.length - 1))) % COMBOS.length;
+    const [fill, line] = COMBOS[combo].split(":");
+    el.style.color = "#" + fill;
+    el.style.webkitTextStrokeColor = "#" + line;
     el.animate([{ transform: "translateX(60px)", opacity: 0 }, { transform: "translateX(0)", opacity: 1 }], { duration: 180 });
   };
 }, 2000);
