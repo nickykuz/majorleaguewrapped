@@ -32,7 +32,7 @@ h1{color:#e8bd5c;border-bottom:6px solid #c8384a;padding-bottom:8px}
 #hour{cursor:pointer;transition:transform .12s,background .12s;-webkit-tap-highlight-color:transparent}#hour:active,#hour.go{transform:scale(.95);background:#e8bd5c}
 #hour small{display:block;margin-top:4px;font-weight:800;color:#8a1c33}
 #wrapped{display:inline-block;-webkit-text-stroke:6px #c8102e;paint-order:stroke fill;color:#0c2340}
-#presented{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font-size:14px}#presented span{border:1px dashed #e8bd5c;border-radius:6px;padding:6px 10px;font-size:11px}
+#presented{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font-size:14px}#presented img{height:34px;width:auto;display:block;flex:none;background:#fff;border-radius:6px;padding:4px 8px}#presented i{font-style:normal;white-space:nowrap}#presented b{line-height:1.2}
 </style>
 </head>
 <body>
@@ -40,7 +40,7 @@ h1{color:#e8bd5c;border-bottom:6px solid #c8384a;padding-bottom:8px}
   <h1>Major League <span id="wrapped">WRAPPED</span></h1>
   <p>Every career since 1969, one swipe at a time. Look up yourself, your dad or that player you still argue about.</p>
   <!-- SPONSOR: change the link, the logo box and the company name -->
-  <a id="presented" href="https://example.com" target="_blank" rel="noopener">Presented by <span>LOGO</span> <b>Company Name</b></a>
+  <a id="presented" href="https://www.advancedtherapyperformance.com/" target="_blank" rel="noopener"><i>Presented by</i> <img src="atp-logo.png" alt="ATP logo"> <b>Advanced Therapy &amp; Performance</b></a>
   <div id="find"><input id="q" type="search" placeholder="Search a player" aria-label="Search a player" autocomplete="off" disabled>
   <div id="list" aria-live="polite">Loading players…</div></div>
   <button id="hour" ontouchstart=""></button>
@@ -460,13 +460,15 @@ THEME.css += `.light .map.geo,.map.geo{background:none}.tr{display:grid;grid-tem
 .foot{display:block;text-decoration:none;position:relative;z-index:6}.tag2 a{color:inherit;text-decoration:none}`;
 C.playoffs = p => {
   const o = p.october, s = p.post, P = p.r === "P";
-  if (!o) return [head("October", "Playoff card") + quip("Your October stats arrive with the next data update.")];
-  const cells = !s ? [] : P ? [[`${s.w}-${s.l}`, "W-L"], [n(s.g), "G"], [n(s.era), "ERA"], [s.ip, "IP"], [n(s.h), "H"], [n(s.bb), "BB"], [n(s.k), "K"], [n(s.sv), "SV"], [n(s.whip), "WHIP"]]
-    : [[n(s.g), "G"], [avg(s.avg), "AVG"], [n(s.h), "H"], [n(s.bb), "BB"], [n(s.k), "K"], [n(s.hr), "HR"], [n(s.sb), "SB"], [avg(s.obp), "OBP"], [avg(s.ops), "OPS"]];
-  const big = (v, l, pct, cl) => `<div class="tile ${cl}"><b>${v}</b>${l}<br>${Math.round(pct)} percentile${fire(pct)}</div>`;
-  return [head("October", "Playoff card") + `<div class="tiles two">${big(o.rings, "World Series titles", o.ringPct, "hi")}${big(o.n, "postseasons", o.nPct, "")}</div>` +
-    (s ? "<h3>Postseason stats</h3>" + grid(cells.map(([v, l]) => box(v, l))) : "<p>No playoff games. October was for golf.</p>") +
-    '<p class="note">Titles count seasons you played in that postseason for the champion. Percentiles are against all players since 1969.</p>' + quip(o.rings ? "Jewelry season." : "The ring finger stays light.")];
+  if (!o || !o.n) return [head("October", "Playoff card") + "<p>No playoff games. October was for golf.</p>" + quip("The ring finger stays light.")];
+  const g = o.g || "-";
+  const cells = !s ? [] : P ? [[`${n(s.w ?? 0)}-${n(s.l ?? 0)}`, "W-L"], [g, "G"], [n(s.era), "ERA"], [s.ip, "IP"], [n(s.h), "H"], [n(s.bb), "BB"], [n(s.k), "K"], [n(s.sv), "SV"], [n(s.whip), "WHIP"]]
+    : [[g, "G"], [avg(s.avg), "AVG"], [n(s.h), "H"], [n(s.hr), "HR"], [n(s.rbi), "RBI"], [n(s.bb), "BB"], [n(s.sb), "SB"], [avg(s.obp), "OBP"], [avg(s.ops), "OPS"]];
+  const big = (v, l, pct, cl) => `<div class="tile ${cl}"><b>${v}</b>${l}${v ? `<br>${Math.round(pct)} percentile${fire(pct)}` : ""}</div>`;
+  return [head("October", "Playoff card") + `<div class="tiles two">${big(o.rings, `World Series title${o.rings === 1 ? "" : "s"}`, o.ringPct, "hi")}${big(o.n, `postseason${o.n === 1 ? "" : "s"}`, o.nPct, "")}</div>` +
+    (o.ringYears.length ? `<p>Rings: ${o.ringYears.join(", ")}</p>` : o.ws ? `<p>Made the World Series ${o.ws === 1 ? "once" : o.ws + " times"}.</p>` : "") +
+    (s ? "<h3>Postseason stats</h3>" + grid(cells.map(([v, l]) => box(v, l))) : "") +
+    '<p class="note">Titles count postseasons you played in for the champion. Percentiles are against all players since 1969.</p>' + quip(o.rings ? "Jewelry season." : "The ring finger stays light.")];
 };
 C.catching = p => {
   const list = p.caught;
@@ -560,9 +562,12 @@ async function open() {
   try {
     const file = `data/p${String(entry.f).padStart(3, "0")}.json`;
     shards[file] ||= getJSON(file).catch(e => { delete shards[file]; throw e; });
-    const [data] = await Promise.all([shards[file], cardsLoaded, fontsReady]);
+    shards.oct ||= getJSON("data/october.json").catch(() => { delete shards.oct; return {}; });
+    const [data, oct] = await Promise.all([shards[file], shards.oct, cardsLoaded, fontsReady]);
     if (mine !== ask) return;
     player = data[id];
+    const o = oct[id.split("~")[0]];
+    player.october = o ? { n: o[0], ringYears: o[1], rings: o[1].length, g: player.r === "P" ? o[3] : o[2], ws: o[4], nPct: o[5], ringPct: o[6] } : { n: 0, ringYears: [], rings: 0, g: 0, ws: 0, nPct: 0, ringPct: 0 };
     const cover = T.colors(0);
     pages = [{ card: "cover", colors: cover, html: U.head("Major League Wrapped", esc(player.n)) +
       `<p class="big">${[...new Set([player.years[0], player.years.at(-1)])].join("<br>")}</p><p>Your career in one swipeable story. Tap to start.</p>` },
