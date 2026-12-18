@@ -693,9 +693,11 @@ function build(page, i, total, tall, scale = 1) {
 }
 // Shrink the body text until nothing is cut off. The element must be on the page.
 function fit(el) {
-  const body = el.querySelector(".body");
-  for (let size = 16; size > 6 && (body.scrollHeight > body.clientHeight || body.scrollWidth > body.clientWidth); size -= .5)
-    body.style.fontSize = size - .5 + "px";
+  const body = el.querySelector(".body"), over = () => body.scrollHeight > body.clientHeight || body.scrollWidth > body.clientWidth;
+  if (!over()) return;
+  let lo = 6, hi = 16;                       // largest size (in half pixels) that still fits
+  while (hi - lo > .5) { const mid = Math.round((lo + hi)) / 2; body.style.fontSize = mid + "px"; if (over()) hi = mid; else lo = mid; }
+  body.style.fontSize = lo + "px";
 }
 
 let scale = 1;
@@ -706,10 +708,17 @@ function show() {
   $("send").disabled = locked(pages[at]);
   $("send").textContent = locked(pages[at]) ? "Locked" : "Share this slide";
   fit(el);
-  ready = null;
-  const job = shot = png(el, 640);
+  ready = null; shot = null;
   if (pages[at].card === "miles" && !locked(pages[at])) FLY(el, player);
+  clearTimeout(shotTimer);
+  shotTimer = setTimeout(() => makeShot(el), 900);
+}
+let shotTimer = 0;
+function makeShot(el) {
+  if (!el.isConnected || shot) return shot;
+  const job = shot = png(el, 640);
   job.then(b => { if (job === shot) ready = b; }).catch(console.error);
+  return job;
 }
 function fitStage() {
   const h = $("stage").offsetHeight || 800;
@@ -774,9 +783,10 @@ async function catchList() {
   return [await longList("runners", `${player.n}: every runner thrown out or picked off`, [`<div class="cols"><div>${cells.slice(0, half).join("")}</div><div>${cells.slice(half).join("")}</div></div>`], cells.length)];
 }
 // Images are made ahead of time so one tap can open the save sheet
-function prepare() {
+function prepare() { ready45 = {}; jobs = {}; }   // images are made on demand, see startJobs()
+function startJobs() {
+  if (jobs.carousel) return;
   const id = player.id;
-  ready45 = {};
   jobs.carousel = carousel();
   jobs.all = jobs.carousel.then(lists);
   if (player.caught?.length) jobs.catch = jobs.all.then(catchList);
@@ -793,7 +803,7 @@ async function download(key, button) {
   const text = button.dataset.text ||= button.textContent;
   try {
     let files = ready45[key];
-    if (!files) { button.textContent = "Making images…"; files = await jobs[key]; }
+    if (!files) { button.textContent = "Making images…"; startJobs(); files = await jobs[key]; }
     if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files })) await navigator.share({ files });
     else for (const f of files) { saveFile(f); await new Promise(ok => setTimeout(ok, 300)); }
     button.textContent = text;
@@ -805,6 +815,7 @@ async function download(key, button) {
 
 async function send(slide) {
   const data = { title: "Major League Wrapped", url: location.href };
+  if (slide && !ready) { clearTimeout(shotTimer); const el = $("slot").firstElementChild; if (el) try { await makeShot(el); } catch (e) {} }
   if (slide && ready) {
     const files = [new File([ready], `${player.id}_slide_${at + 1}.png`, { type: "image/png" })];
     if (navigator.canShare?.({ files })) data.files = files;
