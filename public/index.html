@@ -23,12 +23,12 @@ h1{font:800 64px/.95 'Avenir Next Condensed','Roboto Condensed','Arial Narrow',s
 #stage .link{display:block;margin:auto;background:none;padding:6px;font-size:13px;text-decoration:underline}
 #stage #all{color:#e8bd5c}
 html,body{touch-action:manipulation}#view,#view *{touch-action:manipulation}
-#home{background:linear-gradient(160deg,#0b1020,#1f2942 60%,#3d1f2b);max-width:none;padding-left:max(20px,calc(50% - 190px));padding-right:max(20px,calc(50% - 190px))}
-h1{color:#e8bd5c;border-bottom:6px solid #c8384a;padding-bottom:8px}
-#hour{margin-top:24px;background:#f2ede1;color:#14141f;border:0;border-left:8px solid #c8384a;border-radius:10px;padding:14px;text-align:left}#hour b{display:block;font-size:22px}
+#home{background:linear-gradient(160deg,#041e42,#0b3170 55%,#041e42);max-width:none;padding-left:max(20px,calc(50% - 190px));padding-right:max(20px,calc(50% - 190px))}
+h1{color:#fff;border-bottom:6px solid #bf0d3e;padding-bottom:8px}
+#hour{margin-top:24px;background:#f2ede1;color:#14141f;border:0;border-left:8px solid #bf0d3e;border-radius:10px;padding:14px;text-align:left}#hour b{display:block;font-size:22px}
 #homefoot{text-align:center;opacity:.7}#stage #top{margin-bottom:8px;background:#e8bd5c;color:#111}
 #find{position:relative;margin-top:24px}#find #q{margin:0}
-#faqbtn{display:block;margin:14px auto 0;background:none;border:1.5px solid #e8bd5c;color:#e8bd5c;border-radius:999px;padding:6px 16px;font:700 14px system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}#faqbtn:active{background:#e8bd5c;color:#14141f}
+#faqbtn{display:block;margin:14px auto 0;background:none;border:1.5px solid #fff;color:#fff;border-radius:999px;padding:6px 16px;font:700 14px system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}#faqbtn:active{background:#fff;color:#041e42}
 #faq{position:fixed;inset:0;z-index:50;background:#000c;display:flex;align-items:safe center;justify-content:center;padding:16px;overflow-y:auto;overscroll-behavior:contain}
 .faqcard{background:#f4efe2;color:#14203b;width:min(380px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;border:11px solid #D6B45A;border-radius:20px;padding:22px 20px 20px;font:15px/1.4 Archivo,system-ui,sans-serif;text-align:left}
 .faqcard .fkick{margin:0 0 .4em;color:#8a1c33;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
@@ -43,9 +43,9 @@ h1{color:#e8bd5c;border-bottom:6px solid #c8384a;padding-bottom:8px}
 .goog-te-banner-frame,iframe.skiptranslate,.goog-te-balloon-frame,#goog-gt-tt,.goog-te-spinner-pos{display:none!important}
 body{top:0!important}
 font[style]{background:none!important;box-shadow:none!important}
-#list{position:absolute;left:0;right:0;top:100%;max-height:45vh;overflow-y:auto;overscroll-behavior:contain;background:#14203b;border-radius:0 0 8px 8px;padding:0 10px;z-index:5;box-shadow:0 12px 24px #000a}#list:empty{display:none}
-#hour{cursor:pointer;transition:transform .12s,background .12s;-webkit-tap-highlight-color:transparent}#hour:active,#hour.go{transform:scale(.95);background:#e8bd5c}
-#hour small{display:block;margin-top:4px;font-weight:800;color:#8a1c33}
+#list{position:absolute;left:0;right:0;top:100%;max-height:45vh;overflow-y:auto;overscroll-behavior:contain;background:#0a2a5c;border-radius:0 0 8px 8px;padding:0 10px;z-index:5;box-shadow:0 12px 24px #000a}#list:empty{display:none}
+#hour{cursor:pointer;transition:transform .12s,background .12s;-webkit-tap-highlight-color:transparent}#hour:active,#hour.go{transform:scale(.95);background:#dfe6f0}
+#hour small{display:block;margin-top:4px;font-weight:800;color:#bf0d3e}
 #wrapped{display:inline-block;-webkit-text-stroke:6px #c8102e;paint-order:stroke fill;color:#0c2340}
 #presented{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font-size:14px}#presented img{height:34px;width:auto;display:block;flex:none;background:#fff;border-radius:6px;padding:4px 8px}#presented i{font-style:normal;white-space:nowrap}#presented b{line-height:1.2}
 </style>
@@ -60,7 +60,7 @@ font[style]{background:none!important;box-shadow:none!important}
   <div id="list" aria-live="polite">Loading players…</div></div>
   <button id="faqbtn" type="button" aria-haspopup="dialog">❓ FAQ</button>
   <button id="hour" ontouchstart=""></button>
-  <div id="homefoot">Unofficial fan project · Data: 1969-2026<br><a href="https://www.instagram.com/kuzpitching/?hl=en" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;text-decoration:none;background:#14141f;color:#fff;border:1px solid #e8bd5c;border-radius:8px;padding:4px 10px">Made by <span translate="no">@KuzPitching</span> on IG. Link in bio</a>
+  <div id="homefoot">Unofficial fan project · Data: 1969-2026<br><a href="https://www.instagram.com/kuzpitching/?hl=en" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;text-decoration:none;background:#041e42;color:#fff;border:1px solid #bf0d3e;border-radius:8px;padding:4px 10px">Made by <span translate="no">@KuzPitching</span> on IG. Link in bio</a>
   <p id="privacy">Choosing a language other than English uses Google Translate.</p>
   <label id="langbox" translate="no"><span aria-hidden="true">🌐</span>
     <select id="lang" aria-label="Language">
@@ -77,8 +77,8 @@ font[style]{background:none!important;box-shadow:none!important}
   <ul><li>Unfortunately, the accurate data these cards need only goes back to 1969.</li></ul>
   <h3>Does this include all All-Stars?</h3>
   <ul><li>Some All-Stars may be missing — players who were selected but didn't play in the All-Star Game.</li></ul>
-  <h3>Is there a minor league version?</h3>
-  <ul><li>YES! Right here → <a href="https://minorleaguewrapped.nickkuzia.workers.dev/" target="_blank" rel="noopener" translate="no">Minor League Wrapped</a></li></ul>
+  <h3>Are there minor league and college versions?</h3>
+  <ul><li>YES! Minor leagues → <a href="https://minorleaguewrapped.nickkuzia.workers.dev/" target="_blank" rel="noopener" translate="no">Minor League Wrapped</a></li><li>College → <a href="https://collegebaseballwrapped.nickkuzia.workers.dev/" target="_blank" rel="noopener" translate="no">College Wrapped</a></li></ul>
   <button id="faqback" type="button">‹ Back to search</button>
 </div></div>
 <div id="view" hidden><div id="box"><div id="stage">
@@ -300,12 +300,13 @@ C.weather = p => { const w = p.weather, P = p.r === "P"; const v = x => x.line ?
 const two = (kick, t, x, a, b, fmt, unit, line) => [head(kick, t) + (x ? [[a, "hi"], [b, ""]].map(([[k, l], cl]) => `<div class="tile hero ${cl}"><b>${fmt(x[k].v)}</b>${l} ${unit}<br>${esc(x[k].park)} · ${U.date(x[k].date)}</div>`).join("<br>") : "") + quip(line)];
 C.crowds = p => two("The people", "Your crowds", p.crowds, ["biggest", "Biggest"], ["smallest", "Smallest"], n, "crowd", "You could name everyone at the small one.");
 C.times = p => two("The clock", "Game times", p.times, ["longest", "Longest"], ["fastest", "Fastest"], hm, "game", "Somewhere a hot dog vendor still remembers.");
-C.twin = p => { const t = p.twin; return [head("Your stat twin", t ? NT(esc(t.n)) : "One of one") + (t ? `<div class="cmp head"><span></span><b>You</b><b>Twin</b></div>` + (p.r === "P" ? ["era", "ip", "k", "bb"] : ["avg", "hr", "bb", "k"]).map(k => `<div class="cmp"><span>${k.toUpperCase()}</span><b>${k === "avg" ? avg(t.mine[k]) : n(t.mine[k])}</b><b>${k === "avg" ? avg(t.stats[k]) : n(t.stats[k])}</b></div>`).join("") : "") + quip("Separated at birth, reunited by spreadsheet.")]; };
+C.twin = p => { const t = p.twin; return [head("Your stat twin", t ? NT(esc(t.n)) : "One of one") + (t ? `<div class="cmp head"><span></span><b>You</b><b>Twin</b></div>` + (p.r === "P" ? ["era", "ip", "k", "bb"] : ["avg", "hr", "bb", "k"]).map(k => `<div class="cmp"><span>${k.toUpperCase()}</span><b>${k === "avg" ? avg(t.mine[k]) : n(t.mine[k])}</b><b>${k === "avg" ? avg(t.stats[k]) : n(t.stats[k])}</b></div>`).join("") : "") + quip("Separated at birth, reunited by spreadsheet.") + (t ? `<div class="tagtwin"><b>📸 Share this slide and tag your twin!</b><button class="sharetwin">Share &amp; tag ${NT(esc(t.n))}</button></div>` : "")]; };
 C.snapshot = p => { const f = (t, x) => x ? box(esc(x), t) : ""; return [head("Profile snapshot", `${NT(esc(p.n))} ${yrs(p)}`) + grid(stats(p).map(([v, l]) => box(v, l, "hi"))) + `<div class="tiles two">` + [f("top teammate", p.mates.top[0]?.[0]), f("saw the most", p.faced[0]?.[0]), f("nemesis-free?", p.nemesis ? "Not quite" : "Yes"), f("stat twin", p.twin?.n), f("top ballpark", p.parks[0]?.n), f("miles", n(p.miles.total)), f("teammates", n(p.mates.total)), f("ejections", String(p.ejections.length))].join("") + "</div>"]; };
 C.enjoyed = () => [head("That's a wrap", "Hope you enjoyed it") + '<p>Send <button class="send">Major League Wrapped</button> to a teammate so they can see theirs!</p><p class="tag2">Enjoyed this? Tag me in your story on IG:<br><a href="https://www.instagram.com/kuzpitching/?hl=en" target="_blank" rel="noopener"><em>@kuzpitching</em></a></p>'];
-const SPONSORS = [1, 2, 3, 4];
-C.sponsors = () => [`<div class="sp">${head(NT("Major League Wrapped"), "Thank You to Our Partners")}<div class="tile pres"><small>Presenting Partner</small><a class="logo" href="https://www.advancedtherapyperformance.com/" target="_blank" rel="noopener" aria-label="Visit Advanced Therapy &amp; Performance"><img src="atp-logo.png" alt="ATP logo"></a><b translate="no">Advanced Therapy &amp; Performance</b><br><em>Elite Baseball Performance and Development</em></div><h3>Featured Sponsors</h3><div class="tiles two">${SPONSORS.map(() => '<a class="tile" href="https://example.com" target="_blank" rel="noopener"><i>LOGO</i>Company Name<br><em>One short line of text.</em></a>').join("")}</div></div>`];
-C.fineprint = () => [head("The boring part", "Fine print") + `<p>${esc(THEME.FOOT)}</p><p>This is an unofficial fan project. It is not affiliated with, endorsed by, or sponsored by Major League Baseball, MLB Advanced Media, the MLB Players Association, any MLB club or player, Retrosheet, or Spotify.</p><p><b>Stats and results may be inaccurate.</b> They are calculated by this site.</p>` + quip("Lawyers need content too.") + '<a class="backsearch" href="#" onclick="location.hash=\'\';return false">← Back to Search</a>'];
+// Featured sponsors. Add one per sponsor: { logo: "file.png", name: "Company Name", line: "One short line", url: "https://..." }
+const SPONSORS = [];
+C.sponsors = () => [`<div class="sp">${head(NT("Major League Wrapped"), "Thank You to Our Partners")}<div class="tile pres"><small>Presenting Partner</small><a class="logo" href="https://www.advancedtherapyperformance.com/" target="_blank" rel="noopener" aria-label="Visit Advanced Therapy &amp; Performance"><img src="atp-logo.png" alt="ATP logo"></a><b translate="no">Advanced Therapy &amp; Performance</b><br><em>Elite Baseball Performance and Development</em></div>${SPONSORS.length ? `<h3>Featured Sponsors</h3><div class="tiles two">${SPONSORS.map(x => `<a class="tile" href="${esc(x.url || "#")}" target="_blank" rel="noopener"><i class="slogo"><img src="${esc(x.logo)}" alt="${esc(x.name)} logo"></i><b translate="no">${esc(x.name)}</b><br><em>${esc(x.line)}</em></a>`).join("")}</div>` : ""}<p class="spdm">Want your business here? <a href="https://www.instagram.com/kuzpitching/?hl=en" target="_blank" rel="noopener">DM <span translate="no">@KuzPitching</span> on Instagram</a> to become a sponsor.</p></div>`];
+C.fineprint = () => [head("The boring part", "Fine print") + `<p>${esc(THEME.FOOT)}</p><p>This is an unofficial fan project. It is not affiliated with, endorsed by, or sponsored by Major League Baseball, MLB Advanced Media, the MLB Players Association, any MLB club or player, Retrosheet, or Spotify.</p><p><b>Stats and results may be inaccurate.</b> They are calculated by this site.</p>` + quip("Lawyers need content too.") + '<div class="endbtns"><a class="backsearch" href="#" onclick="location.hash=\'\';return false">← Back to Search</a><a class="backsearch alt" href="https://minorleaguewrapped.nickkuzia.workers.dev/" target="_blank" rel="noopener" translate="no">Minor League Wrapped</a><a class="backsearch alt" href="https://collegebaseballwrapped.nickkuzia.workers.dev/" target="_blank" rel="noopener" translate="no">College Wrapped</a></div>'];
 THEME.css += `
 .card{border-radius:20px}.x,.x .body,.flat,.flat .body{position:static!important}.x:after,.flat:after{display:none}
 .body h2{border-bottom:4px solid #c8384a;padding-bottom:.2em}.kick{color:#c8384a}
@@ -322,13 +323,30 @@ THEME.css += `
 .x.long{height:auto}.long .body{overflow:visible;flex:none}mark{background:#e8bd5c;border-radius:4px;padding:0 4px}`;
 
 const DARK = "#0f1b33 #10281d #1c1c24 #2a1838 #08303a #14213d #222a1c #311b2e #0b2b2b #1e2430 #261f45 #0d2438 #1a2f24 #2d1f33 #15252b #20203a #101820 #19331f #2b2438 #12303f #241a2e #172a3a #0e2030 #232b2b".split(" ");
-THEME.colors = i => ({ bg: DARK[i % DARK.length], ink: "#f6f3ea", accent: "#ffd166" });
+// [club, background, accent] for all 30 clubs
+const TEAMS = [["ARI", "#a71930", "#e3d4ad"], ["ATL", "#13274f", "#eaaa00"], ["BAL", "#27251f", "#df4601"], ["BOS", "#0c2340", "#bd3039"], ["CHC", "#0e3386", "#cc3433"], ["CWS", "#27251f", "#c4ced4"], ["CIN", "#c6011f", "#ffffff"], ["CLE", "#00385d", "#e50022"], ["COL", "#33006f", "#c4ced4"], ["DET", "#0c2340", "#fa4616"], ["HOU", "#002d62", "#eb6e1f"], ["KC", "#004687", "#bd9b60"], ["LAA", "#ba0021", "#c4ced4"], ["LAD", "#005a9c", "#ffffff"], ["MIA", "#000000", "#00a3e0"], ["MIL", "#12284b", "#ffc52f"], ["MIN", "#002b5c", "#d31145"], ["NYM", "#002d72", "#ff5910"], ["NYY", "#0c2340", "#c4ced4"], ["OAK", "#003831", "#efb21e"], ["PHI", "#e81828", "#ffffff"], ["PIT", "#27251f", "#fdb827"], ["SD", "#2f241d", "#ffc425"], ["SF", "#27251f", "#fd5a1e"], ["SEA", "#0c2c56", "#c4ced4"], ["STL", "#c41e3a", "#fedb00"], ["TB", "#092c5c", "#8fbce6"], ["TEX", "#003278", "#c0111f"], ["TOR", "#134a8e", "#e8291c"], ["WSH", "#ab0003", "#ffffff"]];
+const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+THEME.seed = 0;
+THEME.colors = i => {
+  const [club, bg, accent] = TEAMS[(THEME.seed + i * 7) % TEAMS.length], ink = lum(bg) > .45 ? "#14141f" : "#f6f3ea";
+  return { club, bg, ink, accent, acct: contrast(accent, bg) >= 3 ? accent : ink, hit: lum(accent) > .35 ? "#14141f" : "#ffffff" };
+};
 THEME.css += `.kick{color:#ffd166}.body h2{border-color:#8ecae6}.quip{border-color:#8ecae6}.st{color:#ffd166}.hi .st{color:#14141f}
 .body h3.sub{font-size:1.35em;color:#8ecae6;margin:.7em 0 .1em}.park{border:2px solid #8888;border-radius:12px;padding:.5em .7em;margin:.4em 0}.park b{font:400 1.2em Slab,serif;display:block}.park small{font:800 .75em Archivo,sans-serif;color:#8ecae6;text-transform:uppercase}
 .wx{border:2px solid #8886;border-radius:12px;padding:.4em .7em;margin:.4em 0;font-size:.85em}.wx.win{border:4px solid #ffd166;font-size:1.1em;background:#ffd16622}.wx b{display:block;font-size:1.15em}.nick{font:400 2.9em/1.05 Slab,serif;color:#ffd166}`;
 const line = (p, l) => !l ? "No stats" : p.r === "P" ? `${n(l.era)} ERA · ${l.ip} IP · ${l.k} K · ${l.bb} BB · ${l.h} H · ${l.hr} HR` : `${avg(l.ops)} OPS · ${avg(l.avg)} AVG · ${l.hr} HR · ${l.rbi} RBI · ${l.bb} BB · ${l.k} K`;
 C.matchups = ((old) => p => [old(p)[0].replace(/<h3>/g, '<h3 class="sub">')])(C.matchups);
-C.faced = p => { const r = p.faced[0]; return [head("Old friends", "Who you saw most") + (r ? `<div class="lead gold">${who(r[0], r[6], r[7])}<small>${r[1]} plate appearances</small></div>` + grid([box(r[2], "H"), box(r[3], "HR"), box(r[4], "K")]) + key + quip("At some point you should have exchanged numbers.") : quip("No regulars. You kept it mysterious."))]; };
+C.faced = p => { const r = p.faced[0], P = p.r === "P";
+  if (!r) return [head("Old friends", "Who you saw most") + quip("No regulars. You kept it mysterious.")];
+  // r[8] = [pa, ab, h, tb, bb, hbp, sf, k, hr] (same order as the region table)
+  const full = p.faced.some(x => x[8]);
+  const ops = t => { const [, ab, h, tb, bb, hbp, sf] = t, den = ab + bb + hbp + sf; return den && ab ? (h + bb + hbp) / den + tb / ab : null; };
+  const table = full ? `<div class="tr th"><span>${P ? "Hitter" : "Pitcher"}</span><span>PA</span><span>AVG</span><span>K</span><span>BB</span><span>HR</span><span>OPS</span></div>` +
+    p.faced.filter(x => x[8]).slice(0, 8).map(x => { const t = x[8]; return `<div class="tr"><span>${who(x[0], x[6], x[7])}</span><span>${t[0]}</span><span>${avg(t[1] ? t[2] / t[1] : null)}</span><span>${t[7]}</span><span>${t[4]}</span><span>${t[8]}</span><b>${avg(ops(t))}</b></div>`; }).join("")
+    : `<div class="tr th"><span>${P ? "Hitter" : "Pitcher"}</span><span>PA</span><span>H</span><span>HR</span><span>K</span></div>` +
+    p.faced.slice(0, 8).map(x => `<div class="tr f4"><span>${who(x[0], x[6], x[7])}</span><span>${x[1]}</span><span>${x[2]}</span><span>${x[3]}</span><b>${x[4]}</b></div>`).join("");
+  return [head("Old friends", "Who you saw most") + `<div class="lead gold">${who(r[0], r[6], r[7])}<small>${r[1]} plate appearances</small></div>` + `<div class="ftab">${table}</div>` + key + quip("At some point you should have exchanged numbers.")]; };
 C.ballparks = p => {
   const P = p.r === "P", v = k => k.line && (P ? k.line.era : k.line.ops), size = k => P ? k.line.outs : k.line.pa;
   const rated = p.parks.filter(k => v(k) != null);
@@ -388,13 +406,14 @@ C.miles = p => {
   const { pts, legs } = route(p);
   const xs = pts.map(a => a[0]), ys = pts.map(a => a[1]);
   const x0 = Math.min(-98, ...xs) - 1, x1 = Math.max(-51, ...xs) + 1, y0 = Math.min(-50, ...ys) - 3, y1 = Math.max(-24, ...ys) + 1;
-  return [head("Your journey", "Miles between ballparks") + svg(`${x0} ${y0} ${x1 - x0} ${y1 - y0}`,
+  const mp = p.milesPct, ord = v => v + ([, "st", "nd", "rd"][v % 100 >> 3 ^ 1 && v % 10] || "th");
+  return [head("Your journey", "Miles between ballparks") + '<div class="mapwrap">' + svg(`${x0} ${y0} ${x1 - x0} ${y1 - y0}`,
     `<g transform="scale(.78 1)">${land(MAPS.world.filter(c => /Canada|Mexico|Cuba|Dominican|Puerto/.test(c[0])), {}, 1)}${land(MAPS.us, {}, 1)}</g>` +
     legs.map(([a, m, b]) => `<path class="leg" d="M${a}Q${m} ${b}" fill="none" stroke="#ffd166" stroke-width=".18" opacity=".55"/>`).join("") +
     [...new Set(pts.map(String))].map(d => `<circle cx="${d.split(",")[0]}" cy="${d.split(",")[1]}" r=".45" fill="#fff"/>`).join("") +
-    '<circle class="plane" r="0" fill="#c8384a" stroke="#fff" stroke-width=".25"/>', 16) +
+    '<circle class="plane" r="0" fill="#c8384a" stroke="#fff" stroke-width=".25"/>', 16) + '<button class="replay" aria-label="Replay the flight">↻ Replay</button></div>' +
     grid([box(`<span class="c0">${n(p.miles.total)}</span>`, "miles", "hi"), box(`<span class="c1">${n(legs.length)}</span>`, "trips"), box(`<span class="c2">${p.parks.length}</span>`, "ballparks")]) +
-    '<button class="replay">↻ Replay</button>' + quip("Frequent flyer status: earned.")];
+    (mp == null ? "" : `<div class="tile mpct"><b>${ord(Math.round(mp))} percentile${mp >= 80 ? " 🔥" : ""}</b>More miles than ${Math.round(mp)}% of ${p.r === "P" ? "pitchers" : "hitters"} since 1969</div>`)];
 };
 // Animates the on-screen card. The exported image keeps the finished map.
 window.FLY = (el, p) => {
@@ -424,7 +443,7 @@ window.FLY = (el, p) => {
   };
   requestAnimationFrame(frame);
 };
-THEME.css += `.map{background:#0005}.replay{font:800 .85em Archivo,sans-serif;border:0;border-radius:20px;padding:.5em 1em;background:#f2ede1;color:#111}.x .replay{display:none}`;
+THEME.css += `.map{background:#0005}.replay{font:800 .85em Archivo,sans-serif;border:0;border-radius:20px;padding:.5em 1em;background:#f2ede1;color:#111}.mapwrap{position:relative}.tagtwin{margin-top:.8em;border:2px dashed currentColor;border-radius:14px;padding:.7em .8em;text-align:center}.tagtwin b{display:block;font-size:1.05em}.sharetwin{margin-top:.5em;font:800 .9em Archivo,sans-serif;border:0;border-radius:20px;padding:.55em 1.1em;background:#14203b;color:#fff;cursor:pointer}.x .sharetwin{display:none}.mapwrap .replay{position:absolute;top:.5em;right:.5em;font-size:.68em;padding:.4em .8em;opacity:.92;box-shadow:0 2px 6px #0006;z-index:2}.mpct{margin-top:.5em!important;border:2px solid #e8bd5c;border-radius:12px;padding:.55em .8em;font-size:.85em;line-height:1.3}.mpct b{display:block;font:400 1.6em/1.1 Slab,serif;color:#e8bd5c}.light .mpct{border-color:#14203b}.light .mpct b{color:#14203b}.x .replay{display:none}`;
 
 const WORST = { P: ["bb", "hbp", "wp", "bk", "hr"], H: ["sombrero", "hitless", "kstreak", "hrdrought"] };
 Object.assign(BAD, { sombrero: ["golden sombreros", "Four strikeouts, one lovely hat."], hitless: ["games in your longest hitless streak", "The bat was on vacation."], kstreak: ["straight games with a strikeout", "Consistency is a skill. Technically."], hrdrought: ["games in your longest homer drought", "The fence was never in any danger."] });
@@ -437,14 +456,26 @@ C.roast = p => {
 };
 THEME.css += `.flat .replay{display:none}
 .light .kick{color:#8a1c33}.light .body h2,.light .quip{border-color:#1d4e89}.light .body h3.sub,.light .park small,.light .nick{color:#1d4e89}.light .hi,.light .send{background:#14203b;color:#fff}.light .park,.light .wx,.light .row,.light .cmp{border-color:#14203b66}.light .wx.win{border-color:#8a1c33;background:#8a1c3312}.light .map{background:#14203b}.light .tag2 em{background:#14203b;color:#ffd166}`;
-C.bullpen = p => p.r !== "P" ? [] : [head("Down in the pen", "Bullpen Brothers") + (p.bullpen ? lead(p.bullpen, "games together") + key + quip("Sunflower seeds were shared. Secrets too.") : quip("Your brothers arrive with the next data update."))];
+C.bullpen = p => p.r !== "P" ? [] : [head("Down in the pen", "Bullpen Brothers") + (p.bullpen ? '<p class="note bpnote">Games you <b>both pitched in</b>, not just games on the same roster.</p>' + lead(p.bullpen, "games you both pitched in") + key + quip("Sunflower seeds were shared. Secrets too.") : quip("Your brothers arrive with the next data update."))];
 C.intro2 = p => { const s = p.reg, P = p.r === "P";
   if (!s) return [head("Your career line", "Playoffs only") + quip("Skipped straight to the good part.")];
   const cells = P ? [[`${s.w}-${s.l}`, "W-L"], [n(s.g ?? p.g), "G"], [n(s.era), "ERA"], [s.ip, "IP"], [n(s.h), "H"], [n(s.bb), "BB"], [n(s.k), "K"], [n(s.sv), "SV"], [n(s.whip), "WHIP"]]
     : [[n(s.g ?? p.g), "G"], [avg(s.avg), "AVG"], [n(s.h), "H"], [n(s.bb), "BB"], [n(s.k), "K"], [n(s.hr), "HR"], [n(s.sb), "SB"], [avg(s.obp), "OBP"], [avg(s.ops), "OPS"]];
-  return [head("Your career line", P ? "On the mound" : "At the plate") + grid(cells.map(([v, l]) => box(v, l, l === (P ? "ERA" : "OPS") ? "hi" : ""))) + quip("Print it on the back of a card. Oh wait, they did.")]; };
+  // stat label -> percentile key. ERA only counts pitchers with 100+ IP. Stats left out here show no percentile.
+  const KEYS = P ? { G: "g", ERA: "era", IP: "outs", K: "k", SV: "sv", WHIP: "whip" }
+    : { G: "g", AVG: "avg", H: "h", BB: "bb", HR: "hr", SB: "sb", OBP: "obp", OPS: "ops" };
+  const pc = l => { const k = KEYS[l]; if (!k) return "";
+    const v = k === "era" ? p.eraPct : p.pct.find(q => q[0] === k)?.[2];
+    if (v == null) return k === "era" ? '<small class="pc">min 100 IP</small>' : "";
+    return `<small class="pc">${Math.round(v)} pct${fire(v)}</small>`; };
+  const tiles = cells.map(([v, l]) => box(v, l + pc(l), l === (P ? "ERA" : "OPS") ? "hi" : ""));
+  const JOKES = P ? ["Print it on the back of a card. Oh wait, they did.", "Ice bags were harmed in the making of this line.", "Somewhere a pitching coach is nodding proudly.", "The radar gun has stories about you.", "Hitters went home and looked you up.", "Mound visits: countless. Regrets: few.", "Frame it. Hang it. Bring it up at every barbecue.", "Your arm deserves its own plaque.", "Catchers still feel this in their palms.", "Sunflower seeds consumed: also a career high."]
+    : ["Print it on the back of a card. Oh wait, they did.", "Pitchers still see this in their sleep.", "Batting gloves were sacrificed for these numbers.", "Every one of these came with a walk-up song.", "Somewhere a hitting coach is taking full credit.", "Frame it. Hang it. Bring it up at every barbecue.", "Not every swing was pretty. The line is.", "The on-deck circle was just a waiting room for this.", "Your bat should get a pension too.", "Sunflower seeds consumed: also a career high."];
+  const joke = JOKES[[...p.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % JOKES.length];
+  return [head("Your career line", P ? "On the mound" : "At the plate") + grid(tiles) +
+    `<p class="note">Percentiles vs all ${P ? "pitchers" : "hitters"} since 1969${P ? ". ERA percentile needs 100+ IP" : ""}.</p>` + quip(joke)]; };
 C.miles = (old => p => [old(p)[0].replace('class="tiles"', 'class="tiles mi"')])(C.miles);
-for (const key of ["pct1", "roast", "ballparks"]) C[key] = (old => p => old(p).map(h => p.vsP ? h + `<p class="note">Percentiles compare you with other ${p.r === "H" ? "pitchers who hit" : "position players who pitched"}.</p>` : h))(C[key]);
+for (const key of ["pct1", "roast", "ballparks", "intro2"]) C[key] = (old => p => old(p).map(h => p.vsP ? h + `<p class="note">Percentiles compare you with other ${p.r === "H" ? "pitchers who hit" : "position players who pitched"}.</p>` : h))(C[key]);
 THEME.css += `.tiles.mi{grid-template-columns:1.5fr 1fr 1fr}.mi b{white-space:nowrap;font-variant-numeric:tabular-nums}.mi .tile:first-child b{font-size:1.4em}`;
 const AREAS = [["Northwest", -117, 46, "WA OR ID MT AK"], ["Mountain", -110, 40, "NV UT WY CO"], ["West", -120, 36, "CA AZ HI"], ["Southwest", -97, 32, "TX OK NM AR LA MS"], ["Plains", -98, 44, "ND SD NE KS MN IA MO"], ["Great Lakes", -86, 42, "WI IL IN MI OH"], ["Southeast", -82, 34, "KY TN AL GA FL SC NC VA WV"], ["Mid-Atlantic", -77.5, 39.5, "PA MD DE DC"], ["NY/NJ", -75, 43.5, "NY NJ"], ["New England", -69.5, 45.5, "CT ME MA NH RI VT"]];
 const LANDS = [["Canada", -100, 60, /canada/], ["Caribbean", -68, 22, /dominican|^d ?r$|puerto|^p ?r$|cuba|curacao|aruba|bahamas|jamaica|virgin|^v ?i$|haiti|bonaire|trinidad/], ["Latin America", -70, -5, /mexico|panama|nicaragua|honduras|belize|costa|salvador|guatemala|venez|colombia|brazil|peru|argentina/], ["Europe/Africa", 12, 35, /german|england|kingdom|france|italy|netherland|spain|czech|poland|austria|russia|sweden|norway|denmark|ireland|scotland|belgium|lithuania|switz|greece|portugal|wales|finland|latvia|slovak|africa/], ["Asia/Pacific", 110, 10, /japan|korea|taiwan|china|hong|philipp|viet|afghan|saudi|india|singapore|thai|australia|samoa|guam|zealand/]];
@@ -519,7 +550,7 @@ C.catching = p => {
 THEME.css += `#stage .card .dl{background:#e8bd5c;color:#14141f;margin-top:.6em}.x .dl,.flat .dl{display:none}.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;align-items:start}.cols .row{font-size:.7em}.cols .row.po{background:#e8bd5c33;border-left:3px solid #e8bd5c;padding-left:4px}.cols .row span:first-child{min-width:0}`;
 })();
 (() => {
-const ORDER = "intro1 intro2 matchups origins ballparks miles mates clubhouse battery bullpen catching faced pct1 playoffs roast nemesis umpire ejections weather crowds times twin snapshot sponsors enjoyed fineprint".split(" ");
+const ORDER = "intro1 intro2 matchups origins ballparks miles mates clubhouse battery bullpen catching faced playoffs roast nemesis umpire ejections weather crowds times twin snapshot sponsors enjoyed fineprint".split(" ");
 const $ = id => document.getElementById(id);
 const T = window.THEME;
 const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -568,6 +599,16 @@ function finish(c) {
   g.stroke();
   g.restore();
 }
+T.css += `
+.card .kick,.card .st,.card .nick,.card .park small,.card .body h3.sub{color:var(--acct)!important}
+.card .body h2,.card .quip,.card .lead{border-color:var(--acc)!important}
+.card .hi,.card .send,.card .sharetwin{background:var(--acc)!important;color:var(--hit)!important}.card .hi .st{color:var(--hit)!important}
+.card .wx.win{border-color:var(--acc)!important;background:transparent!important}.card .mpct{border-color:var(--acc)!important}.card .mpct b{color:var(--acct)!important}
+.card .tile small.pc{display:block;margin-top:.15em;font:800 .78em Archivo,sans-serif;opacity:.85}
+.ftab{margin:.5em 0}.ftab .tr span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ftab .tr .st{display:none}.ftab .tr.f4,.ftab .th:has(+.f4){grid-template-columns:2.4fr repeat(4,.8fr)}
+.endbtns{display:flex;flex-direction:column;align-items:center;gap:.55em;margin-top:.9em}.endbtns .backsearch{margin:0}.backsearch.alt{background:transparent;color:inherit!important;border:2px solid var(--acc);box-shadow:none}
+.sp .spdm{margin-top:1em!important;text-align:center;font-size:.85em}.sp .spdm a{color:var(--acct);font-weight:800}.sp .slogo{border:0;background:#fff;border-radius:8px;padding:.3em}.sp .slogo img{display:block;width:100%;height:auto}
+.x .endbtns{display:none}`;
 document.head.appendChild(document.createElement("style")).textContent = T.FONTS.map(f => T.face(f, f.url)).join("") + T.css;
 const fontsReady = Promise.all(["400 16px Slab", "500 16px Archivo", "800 16px Archivo"].map(f => document.fonts.load(f, "Aaé"))).catch(() => {});
 let fontCSS;
@@ -600,11 +641,16 @@ async function open() {
     const file = `data/p${String(entry.f).padStart(3, "0")}.json`;
     shards[file] ||= getJSON(file).catch(e => { delete shards[file]; throw e; });
     shards.oct ||= getJSON("data/october.json").catch(() => { delete shards.oct; return {}; });
-    const [data, oct] = await Promise.all([shards[file], shards.oct, cardsLoaded, fontsReady]);
+    shards.mp ||= getJSON("data/milespct.json").catch(() => { delete shards.mp; return {}; });
+    shards.era ||= getJSON("data/erapct.json").catch(() => { delete shards.era; return {}; });
+    const [data, oct, mpct, epct] = await Promise.all([shards[file], shards.oct, shards.mp, shards.era, cardsLoaded, fontsReady]);
     if (mine !== ask) return;
     player = data[id];
+    player.milesPct = mpct[id] ?? null;
+    player.eraPct = epct[id] ?? null;
     const o = oct[id.split("~")[0]];
     player.october = o ? { n: o[0], ringYears: o[1], rings: o[1].length, g: player.r === "P" ? o[3] : o[2], ws: o[4], nPct: o[5], ringPct: o[6] } : { n: 0, ringYears: [], rings: 0, g: 0, ws: 0, nPct: 0, ringPct: 0 };
+    T.seed = [...player.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 9973, 7) % 30;
     const cover = T.colors(0);
     pages = [{ card: "cover", colors: cover, html: U.head(NT("Major League Wrapped"), NT(esc(player.n))) +
       `<p class="big">${[...new Set([player.years[0], player.years.at(-1)])].join("<br>")}</p><p>Your career in one swipeable story. Tap to start.</p>` },
@@ -629,9 +675,8 @@ const locked = page => page.card === "nemesis" && !unlocked;
 function build(page, i, total, tall, scale = 1) {
   const el = document.createElement("div");
   el.className = tall ? "card" : "card x";
-  const light = ["intro1", "origins", "ballparks", "pct1", "umpire", "weather", "times", "twin", "enjoyed"].indexOf(page.card);
-  if (light >= 0) el.classList.add("light");
-  el.style.cssText = page.card === "origins" ? "background:#efe6d3;color:#2a201a" : light >= 0 ? `background:${["#f4efe2", "#e3edf7", "#e6f0e4"][light % 3]};color:#14203b` : `background:${page.colors.bg};color:${page.colors.ink}`;
+  const c = page.colors;
+  el.style.cssText = `background:${c.bg};color:${c.ink};--acc:${c.accent};--acct:${c.acct || c.accent};--hit:${c.hit || "#14141f"}`;
   if (locked(page)) el.classList.add("blur");
   el.innerHTML = `<div class="body">${page.html}</div>` +
     (locked(page) && tall ? '<p style="text-align:center;font-weight:800">🔒 Share any other slide to unlock</p>' : "") +
@@ -683,7 +728,7 @@ async function png(el, height, k = 3) {
       s.setAttribute("height", box.height);
     });
     const c = await html2canvas(copy, { scale: k, backgroundColor: null, logging: false,
-      ignoreElements: e => e.tagName === "SCRIPT" || e.classList.contains("fx") || e.classList.contains("backsearch") || e.id === "view" || e.id === "home" });
+      ignoreElements: e => e.tagName === "SCRIPT" || e.classList.contains("fx") || e.classList.contains("backsearch") || e.classList.contains("endbtns") || e.classList.contains("sharetwin") || e.classList.contains("replay") || e.id === "view" || e.id === "home" });
     finish(c);
     return await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error("No image")), "image/png"));
   } finally { h.remove(); }
@@ -779,6 +824,7 @@ function bindDeck() {
   $("all").onclick = e => download("all", e.target);
   $("top").onclick = () => send(false);
   $("slot").onclick = e => { if (e.target.closest(".send")) send(false);
+    if (e.target.closest(".sharetwin")) send(true);
     if (e.target.closest(".dl")) download("catch", e.target.closest(".dl"));
     else if (e.target.closest(".replay")) FLY($("slot").firstElementChild, player); };
   $("send").onclick = () => send(true);
@@ -887,12 +933,14 @@ $("list").onclick = e => {
 
 // All 30 clubs as fill and outline colors, shown in random order
 const COMBOS = "a71930:e3d4ad ce1141:13274f df4601:27251f bd3039:0c2340 0e3386:cc3433 27251f:c4ced4 c6011f:ffffff 00385d:e50022 33006f:c4ced4 0c2340:fa4616 002d62:eb6e1f 004687:bd9b60 ba0021:c4ced4 005a9c:ffffff 00a3e0:ef3340 12284b:ffc52f 002b5c:d31145 002d72:ff5910 0c2340:ffffff 003831:efb21e e81828:002d72 27251f:fdb827 2f241d:ffc425 fd5a1e:27251f 0c2c56:00a5a5 c41e3a:fedb00 092c5c:8fbce6 003278:c0111f 134a8e:e8291c ab0003:ffffff".split(" ");
+for (let i = COMBOS.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [COMBOS[i], COMBOS[j]] = [COMBOS[j], COMBOS[i]]; }
 let combo = 0;
+{ const [fill, line] = COMBOS[0].split(":"); $("wrapped").style.color = "#" + fill; $("wrapped").style.webkitTextStrokeColor = "#" + line; }
 setInterval(() => {
   const el = $("wrapped");
   if ($("home").hidden || !el.animate) return;
   el.animate([{ transform: "translateX(0)", opacity: 1 }, { transform: "translateX(-60px)", opacity: 0 }], { duration: 180 }).onfinish = () => {
-    combo = (combo + 1 + Math.floor(Math.random() * (COMBOS.length - 1))) % COMBOS.length;
+    combo = (combo + 1) % COMBOS.length;
     const [fill, line] = COMBOS[combo].split(":");
     el.style.color = "#" + fill;
     el.style.webkitTextStrokeColor = "#" + line;
