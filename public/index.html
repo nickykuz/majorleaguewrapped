@@ -640,11 +640,11 @@ async function open() {
   freshDeck();
   $("slot").innerHTML = "";
   try {
-    const file = `stats/p${String(entry.f).padStart(3, "0")}.json`;
+    const file = `data/p${String(entry.f).padStart(3, "0")}.json`;
     shards[file] ||= getJSON(file).catch(e => { delete shards[file]; throw e; });
-    shards.oct ||= getJSON("stats/october.json").catch(() => { delete shards.oct; return {}; });
-    shards.mp ||= getJSON("stats/milespct.json").catch(() => { delete shards.mp; return {}; });
-    shards.era ||= getJSON("stats/erapct.json").catch(() => { delete shards.era; return {}; });
+    shards.oct ||= getJSON("data/october.json").catch(() => { delete shards.oct; return {}; });
+    shards.mp ||= getJSON("data/milespct.json").catch(() => { delete shards.mp; return {}; });
+    shards.era ||= getJSON("data/erapct.json").catch(() => { delete shards.era; return {}; });
     const [data, oct, mpct, epct] = await Promise.all([shards[file], shards.oct, shards.mp, shards.era, cardsLoaded, fontsReady]);
     if (mine !== ask) return;
     player = data[id];
@@ -965,7 +965,7 @@ setInterval(() => {
   };
 }, 2000);
 
-getJSON("stats/players.json").then(d => {
+getJSON("data/players.json").then(d => {
   index = d.players.map(p => ({ ...p, key: plain(p.n) }));
   $("q").disabled = false;
   $("list").textContent = d.test ? `Test build: ${index.length} players` : "";
