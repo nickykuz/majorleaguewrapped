@@ -352,12 +352,14 @@ const TEAMS = [["ARI", "#a71930", "#e3d4ad"], ["ATL", "#13274f", "#eaaa00"], ["B
 const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
 const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
 THEME.seed = 0;   // fixed: every player sees the same team colors on the same card
-THEME.team = club => THEME.colors(TEAMS.findIndex(t => t[0] === club) * 13);   // 13 is the inverse of 7 mod 30
-THEME.CARD_TEAM = { miles: "DET", weather: "HOU", sponsors: "PIT" };   // dark backgrounds so the map and logos stand out
-THEME.colors = i => {
-  const [club, bg, accent] = TEAMS[(THEME.seed + i * 7) % TEAMS.length], ink = lum(bg) > .45 ? "#14141f" : "#f6f3ea";
-  return { club, bg, ink, accent, acct: contrast(accent, bg) >= 3 ? accent : ink, hit: lum(accent) > .35 ? "#14141f" : "#ffffff" };
-};
+THEME.team = club => { const t = TEAMS.find(t => t[0] === club); return pal([t[1], lum(t[1]) > .45 ? "#14141f" : "#f6f3ea", t[2]], club); };
+THEME.CARD_TEAM = { sponsors: "PIT" };   // the Partners slide keeps its Pirates black and gold
+THEME.CARD_PAL = { miles: 7, weather: 2 };   // dark backgrounds so the flight map and weather splits stand out   // dark backgrounds so the map and logos stand out
+const PAL = [["#1E4D2B", "#F2EDE1", "#E0B04B"], ["#F2EDE1", "#1B2A41", "#B3192B"], ["#1B2A41", "#F2EDE1", "#E0B04B"], ["#EFE6D2", "#2A2118", "#1B2A41"],
+  ["#A9502C", "#FBF5EA", "#F2D49B"], ["#0F2A1D", "#F2EDE1", "#E0B04B"], ["#C9A66B", "#2A1A0E", "#7A1F1F"], ["#132238", "#F2EDE1", "#E0B04B"], ["#7A1F1F", "#F2EDE1", "#E0B04B"],
+  ["#2E5E3A", "#F2EDE1", "#E0B04B"], ["#F2EDE1", "#1E4D2B", "#B3192B"], ["#D8C3A0", "#2A1A0E", "#1B2A41"], ["#A3182A", "#F2EDE1", "#F2D49B"], ["#141414", "#F2EDE1", "#B3192B"]];   // same family as Minor League Wrapped
+const pal = ([bg, ink, accent], club) => ({ club, bg, ink, accent, light: lum(bg) > .45, acct: contrast(accent, bg) >= 3 ? accent : ink, hit: lum(accent) > .35 ? "#14141f" : "#ffffff" });
+THEME.colors = i => pal(PAL[i % PAL.length]);
 THEME.css += `.kick{color:#ffd166}.body h2{border-color:#8ecae6}.quip{border-color:#8ecae6}.st{color:#ffd166}.hi .st{color:#14141f}
 .body h3.sub{font-size:1.35em;color:#8ecae6;margin:.7em 0 .1em}.park{border:2px solid #8888;border-radius:12px;padding:.5em .7em;margin:.4em 0}.park b{font:400 1.2em Slab,serif;display:block}.park small{font:800 .75em Archivo,sans-serif;color:#8ecae6;text-transform:uppercase}
 .wx{border:2px solid #8886;border-radius:12px;padding:.4em .7em;margin:.4em 0;font-size:.85em}.wx.win{border:4px solid #ffd166;font-size:1.1em;background:#ffd16622}.wx b{display:block;font-size:1.15em}.nick{font:400 2.9em/1.05 Slab,serif;color:#ffd166}`;
@@ -611,7 +613,7 @@ GRAIN.width = GRAIN.height = 256;
 // Sizes are given for a 928px wide slide and scale with it
 const EDGE = { color: "#D6B45A", inset: 0, width: 11, radius: 5.5 };
 const at360 = v => v * 360 / 928 + "px";
-T.css += `.fx{position:absolute;inset:0;z-index:5;pointer-events:none;background:url(${GRAIN.toDataURL()}) 0 0/128px}
+T.css += `.fx{position:absolute;inset:0;z-index:5;pointer-events:none}
 .fx:after{content:"";position:absolute;inset:${at360(EDGE.inset)};border:${at360(EDGE.width)} solid ${EDGE.color};border-radius:20px}.card.x .fx:after{border-radius:0}
 .card.x{padding-bottom:16px}`;
 // Paints the same two effects onto an exported image
@@ -619,8 +621,6 @@ function finish(c) {
   const g = c.getContext("2d"), u = c.width / 928;
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.fillStyle = g.createPattern(GRAIN, "repeat");
-  g.fillRect(0, 0, c.width, c.height);
   const a = (EDGE.inset + EDGE.width / 2) * u, w = c.width - a, h = c.height - a, r = (EDGE.radius - EDGE.width / 2) * u;
   g.strokeStyle = EDGE.color;
   g.lineWidth = EDGE.width * u;
@@ -651,7 +651,41 @@ T.css += `
 .ftab{margin:.5em 0}.ftab .tr.top{border:2px solid var(--acc);border-radius:8px;background:#ffffff1f;font-weight:800;font-size:.73em;padding:.4em .3em;margin:.15em 0}.ftab .tr.top span:first-child{font-weight:800}.ftab .tr span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ftab .tr .st{display:none}.ftab .tr.f4,.ftab .th:has(+.f4){grid-template-columns:2.4fr repeat(4,.8fr)}
 .endbtns{display:flex;flex-direction:column;align-items:center;gap:.55em;margin-top:.9em}.endbtns .backsearch{margin:0}.backsearch.alt{background:transparent;color:inherit!important;border:2px solid var(--acc);box-shadow:none}
 .sp .spdm{margin-top:1em!important;text-align:center;font-size:.85em}.sp .spdm a{color:var(--acct);font-weight:800}.sp .slogo{border:0;background:#fff;border-radius:8px;padding:.3em}.sp .slogo img{display:block;width:100%;height:auto}
-.x .endbtns{display:none}`;
+.x .endbtns{display:none}
+/* ===== Minor League Wrapped look ===== */
+.card:not(:has(.sp)){border-radius:18px}
+.card:not(:has(.sp)):after{right:-90px;top:-90px;width:230px;height:230px;border:2px solid currentColor;opacity:.08;box-shadow:none}
+.card:not(:has(.sp)):before{content:"";position:absolute;right:-60px;top:-60px;width:175px;height:175px;border-radius:50%;border:3px dashed #B3192B;opacity:.25;pointer-events:none;z-index:0}
+.card:not(:has(.sp)) .kick{color:inherit!important;opacity:.85;font-size:.8em;letter-spacing:.02em}
+.card:not(:has(.sp)) .body h2{border:0!important;padding:0!important;font-size:1.9em;line-height:1.02;letter-spacing:-.01em;margin-bottom:.45em;text-wrap:balance}
+.card:not(:has(.sp)) .big{font-size:5.4em;line-height:.9;letter-spacing:-.03em}
+.card:not(:has(.sp)) .tile{background:#00000024;border-radius:12px;padding:.6em .65em;font-size:.72em;font-weight:600}
+.card:not(:has(.sp)).lt .tile{background:#0000001a}
+.card:not(:has(.sp)) .tile b{font-size:2.05em;line-height:1.05;margin-bottom:.1em}
+.card:not(:has(.sp)) .tile.hi b,.card:not(:has(.sp)) .tile b .c0{color:inherit}
+.card:not(:has(.sp)) .tile:not(.hi) b{color:var(--acct)}
+.card:not(:has(.sp)) .row{border-bottom:1px solid currentColor;border-color:color-mix(in srgb,currentColor 22%,transparent);font-weight:700}
+.card:not(:has(.sp)) .quip{border:0!important;padding:0!important;margin-top:auto!important;font-weight:800;font-size:1.05em;line-height:1.25}
+.card:not(:has(.sp)) .quip:before{content:"";display:block;width:2.2em;height:.22em;border-radius:3px;background:var(--acc);margin-bottom:.45em}
+.card:not(:has(.sp)) .lead{border-width:2px!important;border-radius:14px;background:#00000024}.card:not(:has(.sp)).lt .lead{background:#0000000f}
+.card:not(:has(.sp)) .lead small{opacity:.85}
+.card:not(:has(.sp)) .park,.card:not(:has(.sp)) .wx,.card:not(:has(.sp)) .tr.top{border-color:color-mix(in srgb,currentColor 25%,transparent)}
+.card:not(:has(.sp)) .wx.win,.card:not(:has(.sp)) .park:first-of-type{border-color:var(--acc)!important}
+.card:not(:has(.sp)) .note{opacity:.75}
+.card:not(:has(.sp)) .foot{border:0!important;background:none!important;color:inherit!important;font-size:10px;font-weight:700;opacity:.85;padding:6px 0 2px}
+.card:not(:has(.sp)) .dots i{background:currentColor;opacity:.3}.card:not(:has(.sp)) .dots i.on{opacity:1}
+.card:not(:has(.sp)).lt .map{background:#00000014}
+@media (prefers-reduced-motion:no-preference){
+  #slot .card:not(:has(.sp)) .body>h2,#slot .card:not(:has(.sp)) .big,#slot .card:not(:has(.sp)) .lead,#slot .card:not(:has(.sp)) .nick{animation:mlwPop .5s cubic-bezier(.2,.9,.3,1.3) both}
+  #slot .card:not(:has(.sp)) .tile,#slot .card:not(:has(.sp)) .park,#slot .card:not(:has(.sp)) .wx,#slot .card:not(:has(.sp)) .row,#slot .card:not(:has(.sp)) .tr{animation:mlwUp .42s cubic-bezier(.2,.8,.3,1) both}
+  #slot .card:not(:has(.sp)) .tile:nth-child(2),#slot .card:not(:has(.sp)) .row:nth-of-type(2){animation-delay:.05s}#slot .card:not(:has(.sp)) .tile:nth-child(3),#slot .card:not(:has(.sp)) .row:nth-of-type(3){animation-delay:.1s}
+  #slot .card:not(:has(.sp)) .tile:nth-child(4),#slot .card:not(:has(.sp)) .row:nth-of-type(4){animation-delay:.15s}#slot .card:not(:has(.sp)) .tile:nth-child(5),#slot .card:not(:has(.sp)) .row:nth-of-type(5){animation-delay:.2s}
+  #slot .card:not(:has(.sp)) .tile:nth-child(6),#slot .card:not(:has(.sp)) .row:nth-of-type(6){animation-delay:.25s}#slot .card:not(:has(.sp)) .tile:nth-child(n+7),#slot .card:not(:has(.sp)) .row:nth-of-type(n+7){animation-delay:.3s}
+  #slot .card:not(:has(.sp)) .quip{animation:mlwUp .5s .25s both}
+  #slot .card:not(:has(.sp)) .dist .bars span{animation:mlwGrow .6s cubic-bezier(.2,.8,.3,1) both;transform-origin:bottom}
+  @keyframes mlwPop{from{transform:scale(.85);opacity:0}}@keyframes mlwUp{from{transform:translateY(10px);opacity:0}}@keyframes mlwGrow{from{transform:scaleY(0)}}
+}
+.flat *,.flat{animation:none!important}`;
 document.head.appendChild(document.createElement("style")).textContent = T.FONTS.map(f => T.face(f, f.url)).join("") + T.css;
 const fontsReady = Promise.all(["400 16px Slab", "500 16px Archivo", "800 16px Archivo"].map(f => document.fonts.load(f, "Aaé"))).catch(() => {});
 let fontCSS;
@@ -697,7 +731,7 @@ async function open() {
     pages = [{ card: "cover", colors: cover, html: U.head(NT("Major League Wrapped"), NT(esc(player.n))) +
       `<p class="big">${[...new Set([player.years[0], player.years.at(-1)])].join("<br>")}</p><p>Your career in one swipeable story. Tap to start.</p>` },
       ...ORDER.flatMap((card, i) => {
-        const colors = T.CARD_TEAM[card] ? T.team(T.CARD_TEAM[card]) : T.colors(i + 1);
+        const colors = T.CARD_TEAM[card] ? T.team(T.CARD_TEAM[card]) : T.CARD_PAL[card] != null ? T.colors(T.CARD_PAL[card]) : T.colors(i + 1);
         return window.CARDS[card](player, colors).map(html => ({ card, html, colors }));
       })];
     pages.forEach(pg => { pg.html = pg.html.replace(/<p class="quip">([\s\S]*?)<\/p>/g, (m, t) => {
@@ -723,6 +757,7 @@ function build(page, i, total, tall, scale = 1) {
   el.className = tall ? "card" : "card x";
   const c = page.colors;
   el.style.cssText = `background:${c.bg};color:${c.ink};--acc:${c.accent};--acct:${c.acct || c.accent};--hit:${c.hit || "#14141f"}`;
+  if (c.light) el.classList.add("lt");
   if (locked(page)) el.classList.add("blur");
   el.innerHTML = `<div class="body">${page.html}</div>` +
     (locked(page) && tall ? '<p style="text-align:center;font-weight:800">🔒 Share any other slide to unlock</p>' : "") +
