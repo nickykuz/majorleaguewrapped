@@ -312,7 +312,20 @@ C.battery = p => [head(p.r === "P" ? "Your battery" : "Beside you", p.r === "P" 
 C.faced = p => { const r = p.faced[0]; return [head("Old friends", "Who you saw most") + (r ? hero(who(r[0], r[6], r[7]), `${r[1]} plate appearances`) + grid([box(r[2], "H"), box(r[3], "HR"), box(r[4], "K")]) + quip("At some point you should have exchanged numbers.") : quip("No regulars. You kept it mysterious."))]; };
 C.pct1 = p => { const [a, ...rest] = counting(p); return [head("Against everyone, 1969-2026", "Your counting stats") + (a ? hero(val(a[0], a[1]) + fire(a[2]), `${NAMES[a[0]]} · ${a[2]} percentile`) + grid(rest.map(x => box(val(x[0], x[1]), `${NAMES[x[0]]}<br>${x[2]} pct${fire(x[2])}`))) : "") + quip("Numbers don't lie. They do brag.")]; };
 C.roast = p => { const x = counting(p).at(-1); return [head("The roast", "We have to talk") + (p.small && p.reg ? hero(p.r === "P" ? p.reg.ip : p.reg.pa, p.r === "P" ? "career innings" : "career plate appearances") + quip("Blink and the broadcast missed you.") : x ? hero(val(x[0], x[1]), `${NAMES[x[0]]} · ${x[2]} percentile`) + quip("We checked twice. Sorry.") : quip("Nothing to roast. Suspicious."))]; };
-C.nemesis = p => { const x = p.nemesis; return [head("Your nemesis", x ? NT(esc(x.n)) : "Nobody") + (x ? grid([box(x.pa, "PA"), box(x.h, "hits"), box(x.hr, "HR", "red"), box(x.k, "K"), box(x.g, "games")]) : "") + quip(x ? "Still living rent free." : "Nobody owned you. Not one.")]; };
+// Laid out like Minor League Wrapped's nemesis page: name, hometown, giant OPS, one row of six stat boxes, every plate appearance as a chip
+C.nemesis = p => { const x = p.nemesis, P = p.r === "P";
+  if (!x) return [`<p class="kick">YOUR NEMESIS</p><div class="nmname">Nobody</div>` + quip("Nobody owned you. Not one.")];
+  // [pa, ab, h, tb, bb, hbp, sf, k, hr]; older data builds only have it if he is also in Old Friends
+  const t = x.line || (p.faced.find(f => f[0] === x.n) || [])[8];
+  const ops = t && t[1] ? (t[2] + t[4] + t[5]) / ((t[1] + t[4] + t[5] + t[6]) || 1) + t[3] / t[1] : null;
+  const boxes = t ? [[t[0], "PA"], [avg(t[1] ? t[2] / t[1] : null), "AVG"], [t[7], "K"], [t[4], "BB"], [t[8], "HR"], [avg(ops), "OPS"]] : [[x.pa, "PA"], [x.h, "H"], [x.k, "K"], [x.hr, "HR"]];
+  const chips = t ? [...Array(t[7]).fill(["K", "k"]), ...Array(t[8]).fill(["HR", ""]), ...Array(Math.max(0, t[2] - t[8])).fill(["HIT", ""]), ...Array(t[4]).fill(["BB", ""]),
+    ...Array(Math.max(0, t[0] - t[7] - t[4] - t[2] - t[5])).fill(["OUT", "k"])].slice(0, 40) : [];
+  return [`<p class="kick">YOUR NEMESIS</p><div class="nmname">${NT(esc(x.n))}</div>${x.from ? `<p class="nmfrom">${esc(x.from)}</p>` : ""}` +
+    (t ? `<div class="big nmops">${avg(ops)}</div><p class="nmlab">${P ? "OPS against you" : "your OPS against him"} in ${t[0]} PA</p>` : `<div class="big nmops">${x.pa}</div><p class="nmlab">plate appearances</p>`) +
+    `<div class="nmline n${boxes.length}">${boxes.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>` +
+    (chips.length ? `<div class="pachips">${chips.map(([c, k]) => `<span class="${k}">${c}</span>`).join("")}</div>` : "") +
+    quip("Still living rent free.") + `<p class="note">*${P ? "The hitter who did the most damage against you: most home runs allowed." : "The pitcher who had the most success against you: most strikeouts."}</p>`]; };
 C.umpire = p => { const u = p.umpires, P = p.r === "P", one = (t, x, cl, mark) => x ? `<h3>${t}: ${NT(esc(x.n))}</h3>` + grid([["pa", P ? "BF" : "PA"], ["h", "H"], ["bb", "BB"], ["k", "K"], ["ops", P ? "Opp OPS" : "OPS"], ["g", "games"]].map(([k, l]) => box(k === "ops" ? avg(x[k]) : x[k], l, k === mark ? cl : ""))) : "";
   return [head("Behind the plate", "Your umpires") + (u ? one("Most seen", u.most, "hi", "pa") + one("Best", u.best, "hi", "ops") + one("Worst", u.worst, "red", "ops") : "") + quip("The zone was definitely the problem.")]; };
 C.ejections = p => [head("Ejections", p.ejections.length ? "Early showers" : "Model citizen") + hero(p.ejections.length, "career ejections") + p.ejections.slice(-6).map(e => row(`${U.date(e.date)} ${NT(esc(e.ump))}<br>${esc(e.reason)}`, `Inn. ${e.inning}`)).join("") + quip(p.ejections.length ? "Passion. Let's call it passion." : "Never tossed. Your mother is proud.")];
@@ -686,6 +699,13 @@ T.css += `
   #slot .card:not(:has(.sp)) .dist .bars span{animation:mlwGrow .6s cubic-bezier(.2,.8,.3,1) both;transform-origin:bottom}
   @keyframes mlwPop{from{transform:scale(.85);opacity:0}}@keyframes mlwUp{from{transform:translateY(10px);opacity:0}}@keyframes mlwGrow{from{transform:scaleY(0)}}
 }
+.card .nmname{font:400 2.6em/.95 Slab,serif;margin:.35em 0 .2em}.card .nmfrom{opacity:.85;margin:0!important}
+.card .nmops{font-size:5.4em;margin-top:.25em}.card .nmlab{font:400 1.2em Slab,serif;margin:.1em 0 0!important}
+.card .nmline{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:.8em}.card .nmline.n4{grid-template-columns:repeat(4,1fr)}
+.card .nmline div{border-radius:12px;padding:.55em .15em;text-align:center;background:#00000024}.card.lt .nmline div{background:#0000001a}
+.card .nmline b{display:block;font:400 1em Slab,serif;color:var(--acct);white-space:nowrap;overflow-wrap:normal;letter-spacing:-.02em}.card .nmline span{font-size:.65em;font-weight:800;opacity:.85}
+.card .pachips{display:flex;flex-wrap:wrap;gap:4px;margin:.8em 0 1.2em}.card .pachips span{font-size:.62em;font-weight:800;padding:.35em .55em;border-radius:7px;background:var(--acc);color:var(--hit)}.card .pachips span.k{background:#00000033;color:inherit}
+@media (prefers-reduced-motion:no-preference){#slot .card .nmname,#slot .card .nmops{animation:mlwPop .5s cubic-bezier(.2,.9,.3,1.3) both}#slot .card .nmline div{animation:mlwUp .42s both}#slot .card .pachips span{animation:mlwUp .3s both}}
 .flat *,.flat{animation:none!important}`;
 document.head.appendChild(document.createElement("style")).textContent = T.FONTS.map(f => T.face(f, f.url)).join("") + T.css;
 const fontsReady = Promise.all(["400 16px Slab", "500 16px Archivo", "800 16px Archivo"].map(f => document.fonts.load(f, "Aaé"))).catch(() => {});
