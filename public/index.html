@@ -319,12 +319,15 @@ C.nemesis = p => { const x = p.nemesis, P = p.r === "P";
   const t = x.line || (p.faced.find(f => f[0] === x.n) || [])[8];
   const ops = t && t[1] ? (t[2] + t[4] + t[5]) / ((t[1] + t[4] + t[5] + t[6]) || 1) + t[3] / t[1] : null;
   const boxes = t ? [[t[0], "PA"], [avg(t[1] ? t[2] / t[1] : null), "AVG"], [t[7], "K"], [t[4], "BB"], [t[8], "HR"], [avg(ops), "OPS"]] : [[x.pa, "PA"], [x.h, "H"], [x.k, "K"], [x.hr, "HR"]];
-  const chips = t ? [...Array(t[7]).fill(["K", "k"]), ...Array(t[8]).fill(["HR", ""]), ...Array(Math.max(0, t[2] - t[8])).fill(["HIT", ""]), ...Array(t[4]).fill(["BB", ""]),
-    ...Array(Math.max(0, t[0] - t[7] - t[4] - t[2] - t[5])).fill(["OUT", "k"])].slice(0, 40) : [];
+  // x.seq = every plate appearance in the order it happened (K, R=HR, H=hit, W=walk, P=HBP, O=out); older data: grouped by result
+  const CODE = { K: ["K", "k"], R: ["HR", ""], H: ["HIT", ""], W: ["BB", ""], P: ["HBP", ""], O: ["OUT", "k"] };
+  const all = x.seq ? [...x.seq].map(c => CODE[c] || CODE.O) : t ? [...Array(t[7]).fill(CODE.K), ...Array(t[8]).fill(CODE.R), ...Array(Math.max(0, t[2] - t[8])).fill(CODE.H), ...Array(t[4]).fill(CODE.W),
+    ...Array(Math.max(0, t[0] - t[7] - t[4] - t[2] - t[5])).fill(CODE.O)] : [];
+  const MAX = 48, chips = all.length > MAX ? [...all.slice(0, MAX - 1), [`+${all.length - MAX + 1}`, "k"]] : all;
   return [`<p class="kick">YOUR NEMESIS</p><div class="nmname">${NT(esc(x.n))}</div>${x.from ? `<p class="nmfrom">${esc(x.from)}</p>` : ""}` +
     (t ? `<div class="big nmops">${avg(ops)}</div><p class="nmlab">${P ? "OPS against you" : "your OPS against him"} in ${t[0]} PA</p>` : `<div class="big nmops">${x.pa}</div><p class="nmlab">plate appearances</p>`) +
     `<div class="nmline n${boxes.length}">${boxes.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>` +
-    (chips.length ? `<div class="pachips">${chips.map(([c, k]) => `<span class="${k}">${c}</span>`).join("")}</div>` : "") +
+    (chips.length ? `<p class="palab">${x.seq ? "Every plate appearance, in order" : "Every plate appearance"}</p><div class="pachips">${chips.map(([c, k]) => `<span class="${k}">${c}</span>`).join("")}</div>` : "") +
     quip("Still living rent free.") + `<p class="note">*${P ? "The hitter who did the most damage against you: most home runs allowed." : "The pitcher who had the most success against you: most strikeouts."}</p>`]; };
 C.umpire = p => { const u = p.umpires, P = p.r === "P", one = (t, x, cl, mark) => x ? `<h3>${t}: ${NT(esc(x.n))}</h3>` + grid([["pa", P ? "BF" : "PA"], ["h", "H"], ["bb", "BB"], ["k", "K"], ["ops", P ? "Opp OPS" : "OPS"], ["g", "games"]].map(([k, l]) => box(k === "ops" ? avg(x[k]) : x[k], l, k === mark ? cl : ""))) : "";
   return [head("Behind the plate", "Your umpires") + (u ? one("Most seen", u.most, "hi", "pa") + one("Best", u.best, "hi", "ops") + one("Worst", u.worst, "red", "ops") : "") + quip("The zone was definitely the problem.")]; };
@@ -339,11 +342,12 @@ C.times = p => two("The clock", "Game times", p.times, ["longest", "Longest"], [
 C.twin = p => { const t = p.twin; return [head("Your stat twin", t ? NT(esc(t.n)) : "One of one") + (t ? `<div class="cmp head"><span></span><b>You</b><b>Twin</b></div>` + (p.r === "P" ? ["era", "ip", "k", "bb"] : ["avg", "hr", "bb", "k"]).map(k => `<div class="cmp"><span>${k.toUpperCase()}</span><b>${k === "avg" ? avg(t.mine[k]) : n(t.mine[k])}</b><b>${k === "avg" ? avg(t.stats[k]) : n(t.stats[k])}</b></div>`).join("") : "") + quip("Separated at birth, reunited by spreadsheet.") + (t ? `<div class="tagtwin"><b>📸 Share this slide and tag your twin!</b><button class="sharetwin">Share &amp; tag ${NT(esc(t.n))}</button></div>` : "")]; };
 C.snapshot = p => { const f = (t, x) => x ? box(esc(x), t) : ""; return [head("Profile snapshot", `${NT(esc(p.n))} ${yrs(p)}`) + grid(stats(p).map(([v, l]) => box(v, l, "hi"))) + `<div class="tiles two">` + [f("top teammate", p.mates.top[0]?.[0]), f("saw the most", p.faced[0]?.[0]), f("nemesis-free?", p.nemesis ? "Not quite" : "Yes"), f("stat twin", p.twin?.n), f("top ballpark", p.parks[0]?.n), f("miles", n(p.miles.total)), f("teammates", n(p.mates.total)), f("ejections", String(p.ejections.length))].join("") + "</div>"]; };
 C.enjoyed = () => [head("That's a wrap", "Hope you enjoyed it") + '<p>Send <button class="send">Major League Wrapped</button> to a teammate so they can see theirs!</p><p class="tag2">Enjoyed this? Tag me in your story on IG:<br><a href="https://www.instagram.com/kuzpitching/?hl=en" target="_blank" rel="noopener"><em>@kuzpitching</em></a></p>'];
-// Featured sponsors (room for 6). Add one per sponsor: { logo: "file.png", name: "Company Name", line: "One short line", url: "https://...", bg: "#000" }
+// Featured sponsors (room for 6). Add one per sponsor: { logo: "file.png", name: "Company Name", line: "One short line", url: "https://...", bg: "#000", fg: "#fff" (text color, optional) }
 const SPONSORS = [
   { logo: "showrub-logo.png", name: "ShowRub", line: "Performance Balm for Athletes", url: "https://showrub.com", bg: "#000000", wordmark: true },
+  { logo: "litmitts-logo.png", name: "Lit Mitts", line: "By Former Pros for Future Pros", url: "https://www.litmitts.com", bg: "#cbe9f6", fg: "#3f6f96", wordmark: true },
 ];
-C.sponsors = () => [`<div class="sp">${head(NT("Major League Wrapped"), "Thank You to Our Partners")}<div class="tile pres"><small>Presenting Partner</small><a class="logo" href="https://www.advancedtherapyperformance.com/" target="_blank" rel="noopener" aria-label="Visit Advanced Therapy &amp; Performance"><img src="atp-logo.png" alt="ATP logo"></a><b translate="no">Advanced Therapy &amp; Performance</b><br><em>Elite Baseball Performance and Development</em></div>${SPONSORS.length ? `<div class="spgrid">${SPONSORS.slice(0, 6).map(x => `<a class="spbox" href="${esc(x.url || "#")}" target="_blank" rel="noopener" style="background:${esc(x.bg || "#000")}"><img src="${esc(x.logo)}" alt="${esc(x.name)}" class="${x.wordmark ? "wm" : ""}" onerror="this.remove()">${x.wordmark ? "" : `<b translate="no">${esc(x.name)}</b>`}<em>${esc(x.line)}</em></a>`).join("")}</div>` : ""}<p class="spdm">Want your business here? <a href="https://www.instagram.com/kuzpitching/?hl=en" target="_blank" rel="noopener">DM <span translate="no">@KuzPitching</span> on Instagram</a> to become a sponsor.</p></div>`];
+C.sponsors = () => [`<div class="sp">${head(NT("Major League Wrapped"), "Thank You to Our Partners")}<div class="tile pres"><small>Presenting Partner</small><a class="logo" href="https://www.advancedtherapyperformance.com/" target="_blank" rel="noopener" aria-label="Visit Advanced Therapy &amp; Performance"><img src="atp-logo.png" alt="ATP logo"></a><b translate="no">Advanced Therapy &amp; Performance</b><br><em>Elite Baseball Performance and Development</em></div>${SPONSORS.length ? `<div class="spgrid">${SPONSORS.slice(0, 6).map(x => `<a class="spbox" href="${esc(x.url || "#")}" target="_blank" rel="noopener" style="background:${esc(x.bg || "#000")}${x.fg ? `;color:${esc(x.fg)}` : ""}"><img src="${esc(x.logo)}" alt="${esc(x.name)}" class="${x.wordmark ? "wm" : ""}" onerror="this.remove()">${x.wordmark ? "" : `<b translate="no">${esc(x.name)}</b>`}<em>${esc(x.line)}</em></a>`).join("")}</div>` : ""}<p class="spdm">Want your business here? <a href="https://www.instagram.com/kuzpitching/?hl=en" target="_blank" rel="noopener">DM <span translate="no">@KuzPitching</span> on Instagram</a> to become a sponsor.</p></div>`];
 C.fineprint = () => [head("The boring part", "Fine print") + `<p>${esc(THEME.FOOT)}</p><p>This is an unofficial fan project. It is not affiliated with, endorsed by, or sponsored by Major League Baseball, MLB Advanced Media, the MLB Players Association, any MLB club or player, Retrosheet, or Spotify.</p><p><b>Stats and results may be inaccurate.</b> They are calculated by this site.</p>` + quip("Lawyers need content too.") + '<div class="endbtns"><a class="backsearch" href="#" onclick="location.hash=\'\';return false">← Back to Search</a><a class="backsearch alt" href="https://minorleaguewrapped.nickkuzia.workers.dev/" target="_blank" rel="noopener" translate="no">Minor League Wrapped</a><a class="backsearch alt" href="https://collegebaseballwrapped.nickkuzia.workers.dev/" target="_blank" rel="noopener" translate="no">College Wrapped</a></div>'];
 THEME.css += `
 .card{border-radius:20px}.x,.x .body,.flat,.flat .body{position:static!important}.x:after,.flat:after{display:none}
@@ -678,12 +682,12 @@ T.css += `
 .card:not(:has(.sp)) .tile b{font-size:2.05em;line-height:1.05;margin-bottom:.1em}
 .card:not(:has(.sp)) .tile.hi b,.card:not(:has(.sp)) .tile b .c0{color:inherit}
 .card:not(:has(.sp)) .tile:not(.hi) b{color:var(--acct)}
-.card:not(:has(.sp)) .row{border-bottom:1px solid currentColor;border-color:color-mix(in srgb,currentColor 22%,transparent);font-weight:700}
+.card:not(:has(.sp)) .row{border-bottom:1px solid #ffffff38;font-weight:700}.card:not(:has(.sp)).lt .row{border-bottom-color:#00000026}
 .card:not(:has(.sp)) .quip{border:0!important;padding:0!important;margin-top:auto!important;font-weight:800;font-size:1.05em;line-height:1.25}
 .card:not(:has(.sp)) .quip:before{content:"";display:block;width:2.2em;height:.22em;border-radius:3px;background:var(--acc);margin-bottom:.45em}
 .card:not(:has(.sp)) .lead{border-width:2px!important;border-radius:14px;background:#00000024}.card:not(:has(.sp)).lt .lead{background:#0000000f}
 .card:not(:has(.sp)) .lead small{opacity:.85}
-.card:not(:has(.sp)) .park,.card:not(:has(.sp)) .wx,.card:not(:has(.sp)) .tr.top{border-color:color-mix(in srgb,currentColor 25%,transparent)}
+.card:not(:has(.sp)) .park,.card:not(:has(.sp)) .wx,.card:not(:has(.sp)) .tr.top{border-color:#ffffff40}.card:not(:has(.sp)).lt .park,.card:not(:has(.sp)).lt .wx,.card:not(:has(.sp)).lt .tr.top{border-color:#0000002e}
 .card:not(:has(.sp)) .wx.win,.card:not(:has(.sp)) .park:first-of-type{border-color:var(--acc)!important}
 .card:not(:has(.sp)) .note{opacity:.75}
 .card:not(:has(.sp)) .foot{border:0!important;background:none!important;color:inherit!important;font-size:10px;font-weight:700;opacity:.85;padding:6px 0 2px}
@@ -704,7 +708,7 @@ T.css += `
 .card .nmline{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:.8em}.card .nmline.n4{grid-template-columns:repeat(4,1fr)}
 .card .nmline div{border-radius:12px;padding:.55em .15em;text-align:center;background:#00000024}.card.lt .nmline div{background:#0000001a}
 .card .nmline b{display:block;font:400 1em Slab,serif;color:var(--acct);white-space:nowrap;overflow-wrap:normal;letter-spacing:-.02em}.card .nmline span{font-size:.65em;font-weight:800;opacity:.85}
-.card .pachips{display:flex;flex-wrap:wrap;gap:4px;margin:.8em 0 1.2em}.card .pachips span{font-size:.62em;font-weight:800;padding:.35em .55em;border-radius:7px;background:var(--acc);color:var(--hit)}.card .pachips span.k{background:#00000033;color:inherit}
+.card .palab{font-size:.7em;font-weight:800;opacity:.75;margin:.9em 0 .3em!important}.card .pachips{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 1.2em}.card .pachips span{font-size:.62em;font-weight:800;padding:.35em .55em;border-radius:7px;background:var(--acc);color:var(--hit)}.card .pachips span.k{background:#00000033;color:inherit}
 @media (prefers-reduced-motion:no-preference){#slot .card .nmname,#slot .card .nmops{animation:mlwPop .5s cubic-bezier(.2,.9,.3,1.3) both}#slot .card .nmline div{animation:mlwUp .42s both}#slot .card .pachips span{animation:mlwUp .3s both}}
 .flat *,.flat{animation:none!important}`;
 document.head.appendChild(document.createElement("style")).textContent = T.FONTS.map(f => T.face(f, f.url)).join("") + T.css;
@@ -841,7 +845,8 @@ async function png(el, height, k = 3) {
     const c = await html2canvas(copy, { scale: k, backgroundColor: null, logging: false,
       ignoreElements: e => e.tagName === "SCRIPT" || e.classList.contains("fx") || e.classList.contains("backsearch") || e.classList.contains("endbtns") || e.classList.contains("sharetwin") || e.classList.contains("replay") || e.id === "view" || e.id === "home" });
     finish(c);
-    return await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error("No image")), "image/png"));
+    try { return await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error("No image")), "image/png")); }
+    finally { c.width = c.height = 0; }
   } finally { h.remove(); }
 }
 
@@ -934,13 +939,13 @@ const SIZES = { story: { h: 640, name: "story" }, post: { h: 450, name: "post" }
 let shareFiles = null, shareBusy = false;
 const shareCache = new Map();
 const pick = id => $(id).querySelector(".on").dataset.v;
-async function slideImage(page, i, total, size) {
+async function slideImage(page, i, total, size, scale = 3) {
   const k = `${player.id}|${size}|${i}|${unlocked}`;
   if (shareCache.has(k)) return shareCache.get(k);
   const el = build(page, i, total, size === "story");
   if (size === "square") el.classList.add("sq");
   const h = hold(el);
-  try { fit(el); const f = file(await png(el, SIZES[size].h), `${String(i + 1).padStart(2, "0")}_${SIZES[size].name}`); shareCache.set(k, f); return f; }
+  try { fit(el); const f = file(await png(el, SIZES[size].h, scale), `${String(i + 1).padStart(2, "0")}_${SIZES[size].name}`); shareCache.set(k, f); return f; }
   finally { h.remove(); }
 }
 function openShare() {
@@ -971,10 +976,21 @@ async function runShare() {
     } else {
       const list = pages.map((pg, i) => [pg, i]).filter(([pg]) => !locked(pg));
       files = [];
-      for (const [n, [pg, i]] of list.entries()) { $("shmsg").textContent = `Making image ${n + 1} of ${list.length}…`; files.push(await slideImage(pg, i, pages.length, size)); }
+      let skipped = 0;
+      for (const [n, [pg, i]] of list.entries()) {
+        $("shmsg").textContent = `Making image ${n + 1} of ${list.length}…`;
+        await new Promise(ok => setTimeout(ok, 30));   // let the phone breathe between images
+        try { files.push(await slideImage(pg, i, pages.length, size)); }
+        catch (e) {
+          console.error("slide", i + 1, e);
+          try { files.push(await slideImage(pg, i, pages.length, size, 2)); } catch (e2) { console.error("slide", i + 1, e2); skipped++; }
+        }
+      }
+      if (!files.length) throw new Error("No images");
+      if (skipped) $("shmsg").textContent = `${skipped} slide${skipped > 1 ? "s" : ""} could not be made; sharing the rest.`;
     }
     shareFiles = files;
-    $("shmsg").textContent = "";
+    if (!/could not/.test($("shmsg").textContent)) $("shmsg").textContent = "";
     try { await deliver(files); closeShare(); }
     catch (e) {
       if (e.name === "NotAllowedError") { $("shgo").textContent = files.length > 1 ? `Ready: tap to share ${files.length} images` : "Ready: tap to share"; }
