@@ -28,6 +28,12 @@ h1{color:#fff;border-bottom:6px solid #bf0d3e;padding-bottom:8px}
 #hour{margin-top:24px;background:#f2ede1;color:#14141f;border:0;border-left:8px solid #bf0d3e;border-radius:10px;padding:14px;text-align:left}#hour b{display:block;font-size:22px}
 #homefoot{text-align:center;opacity:.7}#stage #top{margin-bottom:8px;background:#e8bd5c;color:#111}
 #find{position:relative;margin-top:24px}#find #q{margin:0}
+#shsheet{position:fixed;inset:0;z-index:60;background:#000b;display:flex;align-items:flex-end;justify-content:center}
+.shcard{background:#14141f;color:#fff;width:min(420px,100%);border-radius:20px 20px 0 0;border-top:6px solid #D6B45A;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font:15px Archivo,system-ui,sans-serif}
+.shcard h2{margin:0 0 6px;font:400 1.6em Slab,Georgia,serif;text-align:center}.shlab{margin:12px 0 6px;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:10px 4px;border-radius:12px;border:2px solid #ffffff33;background:#ffffff10;color:#fff;font:800 15px Archivo,system-ui,sans-serif;cursor:pointer}.seg button small{display:block;font-weight:700;font-size:11px;opacity:.75}.seg button.on{border-color:#D6B45A;background:#D6B45A;color:#14141f}
+#shgo{display:block;width:100%;margin-top:16px;padding:14px;border:0;border-radius:24px;background:#D6B45A;color:#14141f;font:800 17px Archivo,system-ui,sans-serif;cursor:pointer}#shgo:disabled{opacity:.6}
+#shmsg{min-height:1.2em;margin:8px 0 0;text-align:center;font-size:13px;opacity:.85}.shtext{display:block;margin:6px auto 0;background:none;border:0;color:#fff;opacity:.8;font:700 14px Archivo,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 #faqbtn{display:block;margin:14px auto 0;background:none;border:1.5px solid #fff;color:#fff;border-radius:999px;padding:6px 16px;font:700 14px system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}#faqbtn:active{background:#fff;color:#041e42}
 #faq{position:fixed;inset:0;z-index:50;background:#000c;display:flex;align-items:safe center;justify-content:center;padding:16px;overflow-y:auto;overscroll-behavior:contain}
 .faqcard{background:#f4efe2;color:#14203b;width:min(380px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;border:11px solid #D6B45A;border-radius:20px;padding:22px 20px 20px;font:15px/1.4 Archivo,system-ui,sans-serif;text-align:left}
@@ -68,6 +74,17 @@ font[style]{background:none!important;box-shadow:none!important}
     </select></label></div>
 </main>
 <div id="google_translate_element" style="display:none"></div>
+<div id="shsheet" hidden role="dialog" aria-modal="true" aria-labelledby="shh"><div class="shcard">
+  <h2 id="shh">Share</h2>
+  <p class="shlab">What</p>
+  <div class="seg" id="shwhat"><button type="button" data-v="one" class="on">This slide</button><button type="button" data-v="all">All slides</button></div>
+  <p class="shlab">Size</p>
+  <div class="seg" id="shsize"><button type="button" data-v="story" class="on">Story<small>9:16</small></button><button type="button" data-v="post">Post<small>4:5</small></button><button type="button" data-v="square">Square<small>1:1</small></button></div>
+  <button type="button" id="shgo">Share</button>
+  <p id="shmsg" aria-live="polite"></p>
+  <button type="button" class="shtext" id="shlink">Share the link instead</button>
+  <button type="button" class="shtext" id="shclose">Cancel</button>
+</div></div>
 <div id="faq" hidden role="dialog" aria-modal="true" aria-labelledby="faqh"><div class="faqcard">
   <p class="fkick">FAQ</p>
   <h2 id="faqh">Got questions?</h2>
@@ -85,7 +102,6 @@ font[style]{background:none!important;box-shadow:none!important}
   <button id="top">Send This Wrapped</button>
   <div id="slot"></div>
   <div id="tools"><button id="prev">‹ Back</button><button id="send">Share this slide</button><button id="next">Next ›</button></div>
-  <button class="link" id="carousel">Download as IG carousel (4:5)</button>
   <button class="link" id="all">Download teammate and All-Star lists</button>
 </div></div></div>
 <script>
@@ -129,7 +145,7 @@ window.THEME = {
   },
   css: `
 .card{box-sizing:border-box;position:relative;overflow:hidden;width:360px;height:640px;border-radius:20px;padding:44px 26px 14px;display:flex;flex-direction:column;font:500 16px Archivo,system-ui,sans-serif;text-align:left}
-.card.x{height:450px;border-radius:0;padding:22px 22px 10px}
+.card.x{height:450px;border-radius:0;padding:22px 22px 10px}.card.x.sq{height:360px;padding:16px 18px 8px}
 .card:after{content:"";position:absolute;right:-90px;top:-90px;width:210px;height:210px;border-radius:50%;border:3px dashed #c0503040;box-shadow:0 0 0 30px transparent,0 0 0 31px #8885}
 .card *{box-sizing:border-box;margin:0;overflow-wrap:anywhere}
 .body{flex:1;min-height:0;overflow:hidden;font-size:16px;line-height:1.3;position:relative;z-index:1}
@@ -275,7 +291,11 @@ const val = (k, v) => k === "outs" ? `${Math.floor(v / 3)}.${v % 3}` : n(v);
 const counting = p => p.pct.filter(x => NAMES[x[0]] && !(p.r === "P" && ["bb", "h", "hr", "r"].includes(x[0]))).sort((a, b) => b[2] - a[2]);
 const lead = (rows, unit, cl = "") => !rows.length ? "<p>Nobody. The list is as empty as a Tuesday in April.</p>" : `<div class="lead ${cl}">${who(rows[0][0], rows[0][2], rows[0][3])}<small>${n(rows[0][1])} ${unit}</small></div>` + rows.slice(1).map((r, i) => `<div class="row r${i}"><span>${who(r[0], r[2], r[3])}</span><span>${n(r[1])}</span></div>`).join("");
 
-C.intro1 = p => [head("Your career", NT(esc(p.n))) + `<p class="big">${yrs(p)}</p>` + grid([box(n(p.g), "games", "hi"), box(p.years.length, "seasons"), box(p.teams.length, "teams")]) + p.teams.slice(-6).map(t => row(NT(esc(t[0])), t[2] === t[3] ? t[2] : `${t[2]}-${t[3]}`)).join("") + quip("Some people get a desk job. You got this.")];
+// [primary, secondary] by nickname, including old names (Expos, Pilots, Senators, Devil Rays, Indians)
+const CLUB = { Diamondbacks: ["#a71930", "#e3d4ad"], Braves: ["#13274f", "#ce1141"], Orioles: ["#df4601", "#000000"], "Red Sox": ["#bd3039", "#0c2340"], Cubs: ["#0e3386", "#cc3433"], "White Sox": ["#27251f", "#c4ced4"], Reds: ["#c6011f", "#ffffff"], Indians: ["#00385d", "#e50022"], Guardians: ["#00385d", "#e50022"], Rockies: ["#33006f", "#c4ced4"], Tigers: ["#0c2340", "#fa4616"], Astros: ["#002d62", "#eb6e1f"], Royals: ["#004687", "#bd9b60"], Angels: ["#ba0021", "#ffffff"], Dodgers: ["#005a9c", "#ffffff"], Marlins: ["#00a3e0", "#000000"], Brewers: ["#12284b", "#ffc52f"], Twins: ["#002b5c", "#d31145"], Mets: ["#002d72", "#ff5910"], Yankees: ["#0c2340", "#ffffff"], Athletics: ["#003831", "#efb21e"], Phillies: ["#e81828", "#ffffff"], Pirates: ["#27251f", "#fdb827"], Padres: ["#2f241d", "#ffc425"], Giants: ["#fd5a1e", "#27251f"], Mariners: ["#0c2c56", "#ffffff"], Cardinals: ["#c41e3a", "#ffffff"], Rays: ["#092c5c", "#8fbce6"], "Devil Rays": ["#092c5c", "#8fbce6"], Rangers: ["#003278", "#ffffff"], "Blue Jays": ["#134a8e", "#ffffff"], Nationals: ["#ab0003", "#ffffff"], Expos: ["#003087", "#ffffff"], Senators: ["#002b5c", "#ffffff"], Pilots: ["#1d3557", "#fdb827"] };
+const clubTag = name => { const k = Object.keys(CLUB).sort((a, b) => b.length - a.length).find(k => name === k || name.endsWith(" " + k));
+  return k ? `<span class="club" style="background:${CLUB[k][0]};color:${CLUB[k][1]}">${NT(esc(name))}</span>` : NT(esc(name)); };
+C.intro1 = p => [head("Your career", NT(esc(p.n))) + `<p class="big">${yrs(p)}</p>` + grid([box(n(p.g), "games", "hi"), box(p.years.length, "seasons"), box(p.teams.length, "teams")]) + p.teams.slice(-6).map(t => row(clubTag(t[0]), t[2] === t[3] ? t[2] : `${t[2]}-${t[3]}`)).join("") + quip("Some people get a desk job. You got this.")];
 C.intro2 = p => [head("Your career line", p.r === "P" ? "On the mound" : "At the plate") + grid(stats(p).map(([v, l], i) => box(v, l, i < 2 ? "hi" : ""))) + quip(p.reg ? "Print it on the back of a card. Oh wait, they did." : "Playoffs only. Skipped straight to the good part.")];
 C.matchups = p => { const P = p.r === "P", m = p.matchups, list = (a, u) => a.slice(0, 5).map(r => row(who(r[0], r[3], r[4]), `${r[1]} ${u}`)).join("") || "<p>Never happened. Frame that.</p>";
   return [head("The big names", "Highs and lows") + `<h3>${P ? "You struck out" : "You got hits off"}</h3>` + list(P ? m.k : m.hit, P ? "K" : "H") + `<h3>${P ? "Took you deep" : "Struck you out"}</h3>` + list(P ? m.hr : m.k, P ? "HR" : "K") + key + quip("Even the legends had to deal with you.")]; };
@@ -303,9 +323,11 @@ C.times = p => two("The clock", "Game times", p.times, ["longest", "Longest"], [
 C.twin = p => { const t = p.twin; return [head("Your stat twin", t ? NT(esc(t.n)) : "One of one") + (t ? `<div class="cmp head"><span></span><b>You</b><b>Twin</b></div>` + (p.r === "P" ? ["era", "ip", "k", "bb"] : ["avg", "hr", "bb", "k"]).map(k => `<div class="cmp"><span>${k.toUpperCase()}</span><b>${k === "avg" ? avg(t.mine[k]) : n(t.mine[k])}</b><b>${k === "avg" ? avg(t.stats[k]) : n(t.stats[k])}</b></div>`).join("") : "") + quip("Separated at birth, reunited by spreadsheet.") + (t ? `<div class="tagtwin"><b>📸 Share this slide and tag your twin!</b><button class="sharetwin">Share &amp; tag ${NT(esc(t.n))}</button></div>` : "")]; };
 C.snapshot = p => { const f = (t, x) => x ? box(esc(x), t) : ""; return [head("Profile snapshot", `${NT(esc(p.n))} ${yrs(p)}`) + grid(stats(p).map(([v, l]) => box(v, l, "hi"))) + `<div class="tiles two">` + [f("top teammate", p.mates.top[0]?.[0]), f("saw the most", p.faced[0]?.[0]), f("nemesis-free?", p.nemesis ? "Not quite" : "Yes"), f("stat twin", p.twin?.n), f("top ballpark", p.parks[0]?.n), f("miles", n(p.miles.total)), f("teammates", n(p.mates.total)), f("ejections", String(p.ejections.length))].join("") + "</div>"]; };
 C.enjoyed = () => [head("That's a wrap", "Hope you enjoyed it") + '<p>Send <button class="send">Major League Wrapped</button> to a teammate so they can see theirs!</p><p class="tag2">Enjoyed this? Tag me in your story on IG:<br><a href="https://www.instagram.com/kuzpitching/?hl=en" target="_blank" rel="noopener"><em>@kuzpitching</em></a></p>'];
-// Featured sponsors. Add one per sponsor: { logo: "file.png", name: "Company Name", line: "One short line", url: "https://..." }
-const SPONSORS = [];
-C.sponsors = () => [`<div class="sp">${head(NT("Major League Wrapped"), "Thank You to Our Partners")}<div class="tile pres"><small>Presenting Partner</small><a class="logo" href="https://www.advancedtherapyperformance.com/" target="_blank" rel="noopener" aria-label="Visit Advanced Therapy &amp; Performance"><img src="atp-logo.png" alt="ATP logo"></a><b translate="no">Advanced Therapy &amp; Performance</b><br><em>Elite Baseball Performance and Development</em></div>${SPONSORS.length ? `<h3>Featured Sponsors</h3><div class="tiles two">${SPONSORS.map(x => `<a class="tile" href="${esc(x.url || "#")}" target="_blank" rel="noopener"><i class="slogo"><img src="${esc(x.logo)}" alt="${esc(x.name)} logo"></i><b translate="no">${esc(x.name)}</b><br><em>${esc(x.line)}</em></a>`).join("")}</div>` : ""}<p class="spdm">Want your business here? <a href="https://www.instagram.com/kuzpitching/?hl=en" target="_blank" rel="noopener">DM <span translate="no">@KuzPitching</span> on Instagram</a> to become a sponsor.</p></div>`];
+// Featured sponsors (room for 6). Add one per sponsor: { logo: "file.png", name: "Company Name", line: "One short line", url: "https://...", bg: "#000" }
+const SPONSORS = [
+  { logo: "showrub-logo.png", name: "ShowRub", line: "Performance Balm for Athletes", url: "https://showrub.com", bg: "#000000" },
+];
+C.sponsors = () => [`<div class="sp">${head(NT("Major League Wrapped"), "Thank You to Our Partners")}<div class="tile pres"><small>Presenting Partner</small><a class="logo" href="https://www.advancedtherapyperformance.com/" target="_blank" rel="noopener" aria-label="Visit Advanced Therapy &amp; Performance"><img src="atp-logo.png" alt="ATP logo"></a><b translate="no">Advanced Therapy &amp; Performance</b><br><em>Elite Baseball Performance and Development</em></div>${SPONSORS.length ? `<div class="spgrid">${SPONSORS.slice(0, 6).map(x => `<a class="spbox" href="${esc(x.url || "#")}" target="_blank" rel="noopener" style="background:${esc(x.bg || "#000")}"><img src="${esc(x.logo)}" alt="" onerror="this.remove()"><b translate="no">${esc(x.name)}</b><em>${esc(x.line)}</em></a>`).join("")}</div>` : ""}<p class="spdm">Want your business here? <a href="https://www.instagram.com/kuzpitching/?hl=en" target="_blank" rel="noopener">DM <span translate="no">@KuzPitching</span> on Instagram</a> to become a sponsor.</p></div>`];
 C.fineprint = () => [head("The boring part", "Fine print") + `<p>${esc(THEME.FOOT)}</p><p>This is an unofficial fan project. It is not affiliated with, endorsed by, or sponsored by Major League Baseball, MLB Advanced Media, the MLB Players Association, any MLB club or player, Retrosheet, or Spotify.</p><p><b>Stats and results may be inaccurate.</b> They are calculated by this site.</p>` + quip("Lawyers need content too.") + '<div class="endbtns"><a class="backsearch" href="#" onclick="location.hash=\'\';return false">← Back to Search</a><a class="backsearch alt" href="https://minorleaguewrapped.nickkuzia.workers.dev/" target="_blank" rel="noopener" translate="no">Minor League Wrapped</a><a class="backsearch alt" href="https://collegebaseballwrapped.nickkuzia.workers.dev/" target="_blank" rel="noopener" translate="no">College Wrapped</a></div>'];
 THEME.css += `
 .card{border-radius:20px}.x,.x .body,.flat,.flat .body{position:static!important}.x:after,.flat:after{display:none}
@@ -327,7 +349,9 @@ const DARK = "#0f1b33 #10281d #1c1c24 #2a1838 #08303a #14213d #222a1c #311b2e #0
 const TEAMS = [["ARI", "#a71930", "#e3d4ad"], ["ATL", "#13274f", "#eaaa00"], ["BAL", "#27251f", "#df4601"], ["BOS", "#0c2340", "#bd3039"], ["CHC", "#0e3386", "#cc3433"], ["CWS", "#27251f", "#c4ced4"], ["CIN", "#c6011f", "#ffffff"], ["CLE", "#00385d", "#e50022"], ["COL", "#33006f", "#c4ced4"], ["DET", "#0c2340", "#fa4616"], ["HOU", "#002d62", "#eb6e1f"], ["KC", "#004687", "#bd9b60"], ["LAA", "#ba0021", "#c4ced4"], ["LAD", "#005a9c", "#ffffff"], ["MIA", "#000000", "#00a3e0"], ["MIL", "#12284b", "#ffc52f"], ["MIN", "#002b5c", "#d31145"], ["NYM", "#002d72", "#ff5910"], ["NYY", "#0c2340", "#c4ced4"], ["OAK", "#003831", "#efb21e"], ["PHI", "#e81828", "#ffffff"], ["PIT", "#27251f", "#fdb827"], ["SD", "#2f241d", "#ffc425"], ["SF", "#27251f", "#fd5a1e"], ["SEA", "#0c2c56", "#c4ced4"], ["STL", "#c41e3a", "#fedb00"], ["TB", "#092c5c", "#8fbce6"], ["TEX", "#003278", "#c0111f"], ["TOR", "#134a8e", "#e8291c"], ["WSH", "#ab0003", "#ffffff"]];
 const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
 const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
-THEME.seed = 0;
+THEME.seed = 0;   // fixed: every player sees the same team colors on the same card
+THEME.team = club => THEME.colors(TEAMS.findIndex(t => t[0] === club) * 13);   // 13 is the inverse of 7 mod 30
+THEME.CARD_TEAM = { miles: "DET", sponsors: "PIT" };   // dark backgrounds so the map and logos stand out
 THEME.colors = i => {
   const [club, bg, accent] = TEAMS[(THEME.seed + i * 7) % TEAMS.length], ink = lum(bg) > .45 ? "#14141f" : "#f6f3ea";
   return { club, bg, ink, accent, acct: contrast(accent, bg) >= 3 ? accent : ink, hit: lum(accent) > .35 ? "#14141f" : "#ffffff" };
@@ -353,8 +377,8 @@ C.ballparks = p => {
   let pool = [];
   for (const min of (P ? [15, 6, 1] : [20, 8, 1])) { pool = rated.filter(k => size(k) >= min); if (pool.length > 1) break; }
   pool.sort((a, b) => (P ? v(a) - v(b) : v(b) - v(a)) || size(b) - size(a));
-  const card = (t, k) => k ? `<div class="park"><small>${t} · ${k.g} games</small><b>${esc(k.n)}</b>${line(p, k.line)}</div>` : "";
-  return [head("Home away from home", "Ballpark Facts") + card("Most visited", p.parks[0]) + card("Best performance", pool[0]) + card("Worst performance", pool.length > 1 ? pool.at(-1) : null) +
+  const card = (t, k) => k ? `<div class="park"><i class="plab">${t}</i><b>${esc(k.n)}</b><span class="pline">${k.g} games · ${line(p, k.line)}</span></div>` : "";
+  return [head("Home away from home", "Ballpark Facts") + card("Most visited", p.parks[0]) + card("Best", pool[0]) + card("Worst", pool.length > 1 ? pool.at(-1) : null) +
     grid([box(p.parks.length, "ballparks played", "hi"), box(p.parkPct == null ? "none" : Math.round(p.parkPct) + fire(p.parkPct), "percentile")]) + quip("You know where the good clubhouse food is.")];
 };
 const BAD = { bb: ["walks issued", "Generous. Very generous."], hbp: ["hit batters", "Personal space was never your thing."], hr: ["home runs allowed", "Souvenirs for everyone."], wp: ["wild pitches", "The backstop filed a complaint."], bk: ["balks", "Nobody knows the rule, but you broke it anyway."], l: ["losses", "Someone has to take them. You volunteered."], k: ["strikeouts", "You kept the air nice and cool."], gidp: ["double plays grounded into", "Two outs for the price of one."], cs: ["times caught stealing", "Crime does not pay."], sombrero: ["golden sombreros", "Four strikeouts, one lovely hat."], hitless: ["games in your longest hitless streak", "The bat was on vacation."] };
@@ -413,8 +437,15 @@ C.miles = p => {
     [...new Set(pts.map(String))].map(d => `<circle cx="${d.split(",")[0]}" cy="${d.split(",")[1]}" r=".45" fill="#fff"/>`).join("") +
     '<circle class="plane" r="0" fill="#c8384a" stroke="#fff" stroke-width=".25"/>', 16) + '<button class="replay" aria-label="Replay the flight">↻ Replay</button></div>' +
     grid([box(`<span class="c0">${n(p.miles.total)}</span>`, "miles", "hi"), box(`<span class="c1">${n(legs.length)}</span>`, "trips"), box(`<span class="c2">${p.parks.length}</span>`, "ballparks")]) +
-    (mp == null ? "" : `<div class="tile mpct"><b>${ord(Math.round(mp))} percentile${mp >= 80 ? " 🔥" : ""}</b>More miles than ${Math.round(mp)}% of ${p.r === "P" ? "pitchers" : "hitters"} since 1969</div>`)];
+    (mp == null ? "" : `<div class="tile mpct"><b>${ord(Math.round(mp))} percentile${mp >= 80 ? " 🔥" : ""}</b>More miles than ${Math.round(mp)}% of ${p.r === "P" ? "pitchers" : "hitters"} since 1969${milesDist(p)}</div>`)];
 };
+// Histogram of career miles for everyone in the same role, with this player marked (same look as Minor League Wrapped)
+const MILES_DIST = {"P":{"hi":399116,"w":16629.83,"b":[2166,876,544,441,318,260,245,211,197,178,169,143,134,106,112,96,89,83,45,64,39,43,26,158],"n":6743},"H":{"hi":487841,"w":20326.71,"b":[2416,1100,747,614,482,444,386,330,342,272,276,260,215,201,193,146,134,116,92,82,69,71,55,235],"n":9278}};
+function milesDist(p) {
+  const D = MILES_DIST[p.r === "P" ? "P" : "H"], B = D.b.length, mx = Math.max(...D.b);
+  const me = Math.min(B - 1, Math.floor(Math.min(p.miles.total, D.hi) / D.w)), k = v => v >= 1000 ? Math.round(v / 1000) + "k" : v;
+  return `<div class="dist"><div class="bars">${D.b.map((b, i) => `<span class="${i === me ? "me" : ""}" style="height:${Math.max(4, 100 * b / mx)}%"></span>`).join("")}</div><div class="lab"><span>0</span><span class="you" style="left:${(me + .5) / B * 100}%">▲ you</span><span>${k(D.hi)}+ mi</span></div></div>`;
+}
 // Animates the on-screen card. The exported image keeps the finished map.
 window.FLY = (el, p) => {
   const { pts, legs } = route(p), lines = el.querySelectorAll(".leg"), plane = el.querySelector(".plane");
@@ -602,10 +633,18 @@ function finish(c) {
   g.restore();
 }
 T.css += `
-.card .kick,.card .st,.card .nick,.card .park small,.card .body h3.sub{color:var(--acct)!important}
+.card .kick,.card .nick,.card .park small,.card .body h3.sub{color:var(--acct)!important}
 .card .body h2,.card .quip,.card .lead{border-color:var(--acc)!important}
 .card .hi,.card .send,.card .sharetwin{background:var(--acc)!important;color:var(--hit)!important}.card .hi .st{color:var(--hit)!important}
 .card .wx.win{border-color:var(--acc)!important;background:transparent!important}.card .mpct{border-color:var(--acc)!important}.card .mpct b{color:var(--acct)!important}
+.card .st,.card .hi .st,.st{color:#ffc62f!important;text-shadow:0 0 1px #000,0 1px 2px #000a}
+.club{display:inline-block;border-radius:6px;padding:.05em .45em;font-weight:800;box-shadow:0 1px 3px #0006}
+.park{padding:.45em .7em!important}.park .plab{display:block;font:800 .8em Archivo,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.04em;color:var(--acct)}.park b{font-size:1.25em!important;color:inherit}.park .pline{display:block;font-size:.78em;opacity:.85}
+.mpct .dist{margin-top:.5em}.dist .bars{display:flex;align-items:flex-end;gap:2px;height:3.2em}.dist .bars span{flex:1;background:currentColor;opacity:.25;border-radius:2px 2px 0 0}.dist .bars span.me{opacity:1;background:var(--acct)}
+.dist .lab{position:relative;display:flex;justify-content:space-between;font:800 .7em Archivo,sans-serif;opacity:.85;margin-top:.25em}.dist .lab .you{position:absolute;transform:translateX(-50%);color:var(--acct)}
+.sp .spgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(5.2em,auto));gap:.4em;margin:.6em 0}
+.sp .spbox{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:2px solid var(--acc);border-radius:10px;padding:.4em .3em;color:#fff;text-decoration:none;font-size:.7em;line-height:1.2}
+.sp .spbox img{max-width:85%;max-height:2.8em;object-fit:contain;margin-bottom:.25em}.sp .spbox b{font-size:1.15em}.sp .spbox em{font-size:.85em;opacity:.85}
 .card .tile small.pc{display:block;margin-top:.15em;font:800 .78em Archivo,sans-serif;opacity:.85}
 .ftab{margin:.5em 0}.ftab .tr.top{border:2px solid var(--acc);border-radius:8px;background:#ffffff1f;font-weight:800;font-size:.73em;padding:.4em .3em;margin:.15em 0}.ftab .tr.top span:first-child{font-weight:800}.ftab .tr span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ftab .tr .st{display:none}.ftab .tr.f4,.ftab .th:has(+.f4){grid-template-columns:2.4fr repeat(4,.8fr)}
 .endbtns{display:flex;flex-direction:column;align-items:center;gap:.55em;margin-top:.9em}.endbtns .backsearch{margin:0}.backsearch.alt{background:transparent;color:inherit!important;border:2px solid var(--acc);box-shadow:none}
@@ -652,12 +691,11 @@ async function open() {
     player.eraPct = epct[id] ?? null;
     const o = oct[id.split("~")[0]];
     player.october = o ? { n: o[0], ringYears: o[1], rings: o[1].length, g: player.r === "P" ? o[3] : o[2], ws: o[4], nPct: o[5], ringPct: o[6] } : { n: 0, ringYears: [], rings: 0, g: 0, ws: 0, nPct: 0, ringPct: 0 };
-    T.seed = [...player.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 9973, 7) % 30;
     const cover = T.colors(0);
     pages = [{ card: "cover", colors: cover, html: U.head(NT("Major League Wrapped"), NT(esc(player.n))) +
       `<p class="big">${[...new Set([player.years[0], player.years.at(-1)])].join("<br>")}</p><p>Your career in one swipeable story. Tap to start.</p>` },
       ...ORDER.flatMap((card, i) => {
-        const colors = T.colors(i + 1);
+        const colors = T.CARD_TEAM[card] ? T.team(T.CARD_TEAM[card]) : T.colors(i + 1);
         return window.CARDS[card](player, colors).map(html => ({ card, html, colors }));
       })];
     pages.forEach(pg => { pg.html = pg.html.replace(/<p class="quip">([\s\S]*?)<\/p>/g, (m, t) => {
@@ -785,12 +823,11 @@ async function catchList() {
 // Images are made ahead of time so one tap can open the save sheet
 function prepare() { ready45 = {}; jobs = {}; }   // images are made on demand, see startJobs()
 function startJobs() {
-  if (jobs.carousel) return;
+  if (jobs.all) return;
   const id = player.id;
-  jobs.carousel = carousel();
-  jobs.all = jobs.carousel.then(lists);
+  jobs.all = lists();
   if (player.caught?.length) jobs.catch = jobs.all.then(catchList);
-  for (const key of ["carousel", "all", "catch"]) jobs[key]?.then(f => { if (player.id === id) ready45[key] = f; }).catch(console.error);
+  for (const key of ["all", "catch"]) jobs[key]?.then(f => { if (player.id === id) ready45[key] = f; }).catch(console.error);
 }
 function saveFile(f) {
   const a = document.createElement("a");
@@ -834,17 +871,82 @@ function go(step) {
   const next = Math.max(0, Math.min(pages.length - 1, at + step));
   if (next !== at) { at = next; show(); }
 }
+// ===== Share sheet: this slide or all slides, as Story (9:16), Post (4:5) or Square (1:1)
+const SIZES = { story: { h: 640, name: "story" }, post: { h: 450, name: "post" }, square: { h: 360, name: "square" } };
+let shareFiles = null, shareBusy = false;
+const shareCache = new Map();
+const pick = id => $(id).querySelector(".on").dataset.v;
+async function slideImage(page, i, total, size) {
+  const k = `${player.id}|${size}|${i}|${unlocked}`;
+  if (shareCache.has(k)) return shareCache.get(k);
+  const el = build(page, i, total, size === "story");
+  if (size === "square") el.classList.add("sq");
+  const h = hold(el);
+  try { fit(el); const f = file(await png(el, SIZES[size].h), `${String(i + 1).padStart(2, "0")}_${SIZES[size].name}`); shareCache.set(k, f); return f; }
+  finally { h.remove(); }
+}
+function openShare() {
+  shareFiles = null;
+  $("shgo").textContent = "Share"; $("shgo").disabled = false; $("shmsg").textContent = "";
+  $("shsheet").hidden = false;
+}
+function closeShare() { $("shsheet").hidden = true; }
+async function deliver(files) {
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files })) await navigator.share({ files });
+  else for (const f of files) { saveFile(f); await new Promise(ok => setTimeout(ok, 300)); }
+  if (!unlocked && pages[at].card !== "nemesis") { unlocked = true; shareCache.clear(); show(); }
+}
+async function runShare() {
+  if (shareBusy) return;
+  if (shareFiles) {   // second tap after the images were made: share them right away
+    try { await deliver(shareFiles); closeShare(); } catch (e) { if (e.name !== "AbortError") $("shmsg").textContent = "Could not share. Try again."; }
+    return;
+  }
+  const what = pick("shwhat"), size = pick("shsize");
+  shareBusy = true; $("shgo").disabled = true;
+  try {
+    let files;
+    if (what === "one" && size === "story" && ready) files = [file(ready, `${String(at + 1).padStart(2, "0")}_story`)];   // already drawn: share instantly
+    else if (what === "one") {
+      $("shmsg").textContent = "Making your image…";
+      files = [await slideImage(pages[at], at, pages.length, size)];
+    } else {
+      const list = pages.map((pg, i) => [pg, i]).filter(([pg]) => !locked(pg));
+      files = [];
+      for (const [n, [pg, i]] of list.entries()) { $("shmsg").textContent = `Making image ${n + 1} of ${list.length}…`; files.push(await slideImage(pg, i, pages.length, size)); }
+    }
+    shareFiles = files;
+    $("shmsg").textContent = "";
+    try { await deliver(files); closeShare(); }
+    catch (e) {
+      if (e.name === "NotAllowedError") { $("shgo").textContent = files.length > 1 ? `Ready: tap to share ${files.length} images` : "Ready: tap to share"; }
+      else if (e.name !== "AbortError") $("shmsg").textContent = "Could not share. Try again.";
+    }
+  } catch (e) { console.error(e); $("shmsg").textContent = "Could not make the images. Try again."; }
+  finally { shareBusy = false; $("shgo").disabled = false; }
+}
+document.querySelectorAll("#shsheet .seg").forEach(seg => seg.onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  shareFiles = null; $("shgo").textContent = "Share"; $("shmsg").textContent = "";
+});
+$("shgo").onclick = runShare;
+$("shclose").onclick = closeShare;
+$("shlink").onclick = () => { closeShare(); send(false); };
+$("shsheet").onclick = e => { if (e.target.id === "shsheet") closeShare(); };
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("shsheet").hidden) closeShare(); });
+addEventListener("hashchange", closeShare);
+
 let start = null;
 // Everything attached to the deck. Run again whenever the deck is swapped for a fresh copy.
 function bindDeck() {
-  $("carousel").onclick = e => download("carousel", e.target);
   $("all").onclick = e => download("all", e.target);
   $("top").onclick = () => send(false);
   $("slot").onclick = e => { if (e.target.closest(".send")) send(false);
-    if (e.target.closest(".sharetwin")) send(true);
+    if (e.target.closest(".sharetwin")) openShare();
     if (e.target.closest(".dl")) download("catch", e.target.closest(".dl"));
     else if (e.target.closest(".replay")) FLY($("slot").firstElementChild, player); };
-  $("send").onclick = () => send(true);
+  $("send").onclick = () => openShare();
   $("prev").onclick = () => go(-1);
   $("next").onclick = () => go(1);
   $("slot").onpointerdown = e => { start = e.target.closest("button,a") ? null : e.clientX; };
