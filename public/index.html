@@ -52,7 +52,7 @@ h1{color:#fff;border-bottom:6px solid #bf0d3e;padding-bottom:8px}
 .goog-te-banner-frame,iframe.skiptranslate,.goog-te-balloon-frame,#goog-gt-tt,.goog-te-spinner-pos{display:none!important}
 body{top:0!important}
 font[style]{background:none!important;box-shadow:none!important}
-#list{position:absolute;left:0;right:0;top:100%;max-height:45vh;overflow-y:auto;overscroll-behavior:contain;background:#0a2a5c;border-radius:0 0 8px 8px;padding:0 10px;z-index:5;box-shadow:0 12px 24px #000a}#list:empty{display:none}
+#list{position:absolute;left:0;right:0;top:100%;max-height:45vh;overflow-y:auto;overscroll-behavior:contain;background:#0a2a5c;border-radius:0 0 8px 8px;padding:0 10px;z-index:5;box-shadow:0 12px 24px #000a}#list:empty{display:none}#list .dym{margin:10px 4px 2px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffd24d}
 #hour{cursor:pointer;transition:transform .12s,background .12s;-webkit-tap-highlight-color:transparent}#hour:active,#hour.go{transform:scale(.95);background:#dfe6f0}
 #hour small{display:block;margin-top:4px;font-weight:800;color:#bf0d3e}
 #wrapped{display:inline-block;-webkit-text-stroke:6px #c8102e;paint-order:stroke fill;color:#0c2340}
@@ -721,13 +721,51 @@ const embedded = () => fontCSS ||= Promise.all(T.FONTS.map(async f => {
 
 const cardsLoaded = Promise.resolve();
 
+// Names match no matter how punctuation is typed: O'Rourke = O’Rourke = orourke, A. J. = AJ, Smith-Jones = smith jones
+const norm = s => plain(s).replace(/[\u2018\u2019\u02bc'`´.]/g, "").replace(/[-_,]/g, " ").replace(/\s+/g, " ").trim();
+function lev(a, b, cap) {
+  if (Math.abs(a.length - b.length) > cap) return cap + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j), pp = null;
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let low = i;
+    for (let j = 1; j <= b.length; j++) {
+      let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (pp && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, pp[j - 2] + 1);
+      cur.push(v); if (v < low) low = v;
+    }
+    if (low > cap) return cap + 1;
+    pp = prev; prev = cur;
+  }
+  return prev[b.length];
+}
+// How close one typed word is to one word of a name (whole word, or the start of it while still typing)
+const near = (w, t, cap) => Math.min(lev(w, t, cap), w.length < t.length ? lev(w, t.slice(0, w.length), cap) : cap + 1);
+const row = p => `<button data-id="${esc(p.id)}"><span translate="no">${esc(p.n)}</span><span>${p.r === "P" ? "Pitcher" : "Hitter"}, ${p.y1}-${p.y2}</span></button>`;
 function search() {
-  const words = plain($("q").value).split(/\s+/).filter(Boolean);
-  const hits = words.length
-    ? index.filter(p => words.every(w => p.key.includes(w))).slice(0, 60) : [];
-  $("list").innerHTML = hits.map(p =>
-    `<button data-id="${esc(p.id)}"><span translate="no">${esc(p.n)}</span><span>${p.r === "P" ? "Pitcher" : "Hitter"}, ${p.y1}-${p.y2}</span></button>`
-  ).join("") || (words.length ? "No player found. Try a last name." : "");
+  const q = norm($("q").value), words = q.split(" ").filter(Boolean), flat = q.replace(/ /g, "");
+  if (!words.length) { $("list").innerHTML = ""; return; }
+  const hits = index.filter(p => words.every(w => p.key.includes(w) || p.flat.includes(w)) || (flat.length > 2 && p.flat.includes(flat)));
+  const first = p => words.reduce((n, w) => n + (p.toks.includes(w) ? 0 : p.toks.some(t => t.startsWith(w)) ? 1 : 2), 0);
+  hits.sort((a, b) => first(a) - first(b));
+  if (hits.length) { $("list").innerHTML = hits.slice(0, 60).map(row).join(""); return; }
+  // Nothing matched: suggest the closest names
+  const scored = [];
+  for (const p of index) {
+    let total = 0;
+    for (const w of words) {
+      const cap = w.length <= 3 ? 1 : w.length <= 6 ? 2 : 3;
+      let best = cap + 1;
+      for (const t of p.toks) { const d = near(w, t, cap); if (d < best) best = d; if (!best) break; }
+      if (best > cap) { total = -1; break; }
+      total += best;
+    }
+    if (total < 0 && flat.length > 3) { const cap = flat.length <= 6 ? 2 : 3, d = near(flat, p.flat, cap); if (d <= cap) total = d; }
+    if (total >= 0) scored.push([total, p]);
+  }
+  scored.sort((a, b) => a[0] - b[0] || (b[1].y2 - b[1].y1) - (a[1].y2 - a[1].y1));
+  $("list").innerHTML = scored.length
+    ? `<p class="dym">Did you mean:</p>` + scored.slice(0, 8).map(x => row(x[1])).join("")
+    : "No player found. Try a last name.";
 }
 
 async function open() {
@@ -1142,7 +1180,7 @@ setInterval(() => {
 }, 2000);
 
 getJSON("data/players.json").then(d => {
-  index = d.players.map(p => ({ ...p, key: plain(p.n) }));
+  index = d.players.map(p => { const key = norm(p.n); return { ...p, key, flat: key.replace(/ /g, ""), toks: key.split(" ") }; });
   $("q").disabled = false;
   $("list").textContent = d.test ? `Test build: ${index.length} players` : "";
   const main = index.filter(p => !p.id.includes("~")), long = main.filter(p => p.y2 - p.y1 >= 8), pool = long.length ? long : main;
